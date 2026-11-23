@@ -19,6 +19,8 @@ import org.noiseplanet.noisecapture.services.settings.DefaultUserSettingsService
 import org.noiseplanet.noisecapture.services.settings.UserSettingsService
 import org.noiseplanet.noisecapture.services.statistics.DefaultUserStatisticsService
 import org.noiseplanet.noisecapture.services.statistics.UserStatisticsService
+import org.noiseplanet.noisecapture.services.storage.getStorageService
+import org.noiseplanet.noisecapture.util.getLogger
 
 val servicesModule = module {
 
@@ -49,7 +51,11 @@ val servicesModule = module {
     }
 
     single<UserStatisticsService> {
-        DefaultUserStatisticsService()
+        DefaultUserStatisticsService(
+            statisticsStorageService = getStorageService(),
+            measurementStorageService = getStorageService(),
+            logger = getLogger<UserStatisticsService>()
+        )
     }
 
     single<CampaignService> {

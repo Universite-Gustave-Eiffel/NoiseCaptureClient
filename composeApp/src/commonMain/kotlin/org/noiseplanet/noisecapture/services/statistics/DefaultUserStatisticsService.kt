@@ -6,27 +6,21 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
+import org.noiseplanet.noisecapture.log.Logger
 import org.noiseplanet.noisecapture.model.dao.Measurement
 import org.noiseplanet.noisecapture.model.dao.UserStatistics
 import org.noiseplanet.noisecapture.services.storage.StorageService
-import org.noiseplanet.noisecapture.services.storage.injectStorageService
-import org.noiseplanet.noisecapture.util.injectLogger
 
 
 /**
  * Default implementation for [UserStatisticsService].
  */
-class DefaultUserStatisticsService : UserStatisticsService, KoinComponent {
-
-    // - Properties
-
-    private val statisticsStorageService: StorageService<UserStatistics> by injectStorageService()
-    private val measurementStorageService: StorageService<Measurement> by injectStorageService()
-    private val logger by injectLogger()
-
-    private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-
+class DefaultUserStatisticsService(
+    private val statisticsStorageService: StorageService<UserStatistics>,
+    private val measurementStorageService: StorageService<Measurement>,
+    private val logger: Logger,
+    coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) : UserStatisticsService {
 
     // - Lifecycle
 
