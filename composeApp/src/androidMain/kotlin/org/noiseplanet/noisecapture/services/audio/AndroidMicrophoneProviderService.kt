@@ -7,21 +7,27 @@ import android.media.AudioManager
 import android.os.Build
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.noiseplanet.noisecapture.log.Logger
+import org.noiseplanet.noisecapture.model.dao.MicrophoneCalibrationProfile
 import org.noiseplanet.noisecapture.model.dao.MicrophoneInfo
 import org.noiseplanet.noisecapture.model.dao.MicrophoneType
+import org.noiseplanet.noisecapture.services.storage.StorageService
 import org.noiseplanet.noisecapture.util.toMicrophoneInfo
 
-class AndroidMicrophoneProviderService : MicrophoneProviderService(), KoinComponent {
+class AndroidMicrophoneProviderService(
+    calibrationService: StorageService<MicrophoneCalibrationProfile>,
+    logger: Logger,
+    scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+) : MicrophoneProviderService(calibrationService, logger, scope), KoinComponent {
 
     // - Properties
 
     private val context: Context by inject()
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-
-    private val scope = CoroutineScope(Dispatchers.IO)
 
 
     // - Lifecycle

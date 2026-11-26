@@ -25,6 +25,8 @@ import org.noiseplanet.noisecapture.services.storage.AndroidCacheFileSystemServi
 import org.noiseplanet.noisecapture.services.storage.AndroidFileSystemService
 import org.noiseplanet.noisecapture.services.storage.CacheFileSystemService
 import org.noiseplanet.noisecapture.services.storage.FileSystemService
+import org.noiseplanet.noisecapture.services.storage.getStorageService
+import org.noiseplanet.noisecapture.util.getLogger
 
 /**
  * Registers koin components specific to this platform
@@ -78,7 +80,10 @@ val platformModule: Module = module {
     }
 
     single<MicrophoneProviderService> {
-        AndroidMicrophoneProviderService()
+        AndroidMicrophoneProviderService(
+            calibrationService = getStorageService(),
+            logger = getLogger<MicrophoneProviderService>(),
+        )
     }
 
     factory<AudioPlayer> { (filePath: String) ->

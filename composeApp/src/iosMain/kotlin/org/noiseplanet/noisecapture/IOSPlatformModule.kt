@@ -2,7 +2,6 @@ package org.noiseplanet.noisecapture
 
 import IOSPlatform
 import Platform
-import com.russhwolf.settings.ExperimentalSettingsImplementation
 import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
@@ -22,13 +21,14 @@ import org.noiseplanet.noisecapture.services.storage.CacheFileSystemService
 import org.noiseplanet.noisecapture.services.storage.FileSystemService
 import org.noiseplanet.noisecapture.services.storage.IOSCacheFileSystemService
 import org.noiseplanet.noisecapture.services.storage.IOSFileSystemService
+import org.noiseplanet.noisecapture.services.storage.getStorageService
 import org.noiseplanet.noisecapture.util.IOSFilePickerEventBus
+import org.noiseplanet.noisecapture.util.getLogger
 import platform.Foundation.NSUserDefaults
 
 /**
  * Registers koin components specific to this platform
  */
-@OptIn(ExperimentalSettingsImplementation::class)
 val platformModule: Module = module {
 
     single<Platform> {
@@ -73,6 +73,9 @@ val platformModule: Module = module {
     }
 
     single<MicrophoneProviderService> {
-        IOSMicrophoneProviderService()
+        IOSMicrophoneProviderService(
+            calibrationService = getStorageService(),
+            logger = getLogger<MicrophoneProviderService>()
+        )
     }
 }

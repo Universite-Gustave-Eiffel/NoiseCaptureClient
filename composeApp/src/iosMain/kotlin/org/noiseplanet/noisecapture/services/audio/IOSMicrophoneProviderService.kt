@@ -3,10 +3,13 @@ package org.noiseplanet.noisecapture.services.audio
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
+import org.noiseplanet.noisecapture.log.Logger
+import org.noiseplanet.noisecapture.model.dao.MicrophoneCalibrationProfile
 import org.noiseplanet.noisecapture.model.dao.MicrophoneInfo
 import org.noiseplanet.noisecapture.model.dao.MicrophoneType
+import org.noiseplanet.noisecapture.services.storage.StorageService
 import org.noiseplanet.noisecapture.util.NSNotificationListener
 import org.noiseplanet.noisecapture.util.toMicrophoneInfo
 import platform.AVFAudio.AVAudioSession
@@ -17,7 +20,11 @@ import platform.AVFAudio.availableInputs
 import platform.AVFAudio.currentRoute
 import platform.Foundation.NSNotification
 
-class IOSMicrophoneProviderService : MicrophoneProviderService(), KoinComponent {
+class IOSMicrophoneProviderService(
+    calibrationService: StorageService<MicrophoneCalibrationProfile>,
+    logger: Logger,
+    scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+) : MicrophoneProviderService(calibrationService, logger, scope) {
 
     // - Properties
 
@@ -27,8 +34,6 @@ class IOSMicrophoneProviderService : MicrophoneProviderService(), KoinComponent 
         `object` = audioSession,
         callback = { handleRouteChange(it) }
     )
-
-    private val scope = CoroutineScope(Dispatchers.IO)
 
 
     // - Lifecycle
