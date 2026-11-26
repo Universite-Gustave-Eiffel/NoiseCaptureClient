@@ -1,6 +1,10 @@
 package org.noiseplanet.noisecapture.service
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.noiseplanet.noisecapture.TestLogger
 import org.noiseplanet.noisecapture.mock.MockStorageService
@@ -74,6 +78,47 @@ class DefaultUserStatisticsServiceTest {
                 totalMeasurementsCount = 1
             ),
             statisticsService.get()
+        )
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun testStatisticsFlow() = runTest {
+        val service = DefaultUserStatisticsService(
+            statisticsStorageService = MockStorageService(),
+            measurementStorageService = MockStorageService(),
+            logger = TestLogger(),
+            coroutineScope = backgroundScope,
+        )
+        val values = mutableListOf<UserStatistics>()
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            service.getFlow().toList(values)
+        }
+        assertEquals(UserStatistics(), values[0])
+
+        service.addMeasurement(testMeasurement)
+        assertEquals(
+            UserStatistics(
+                totalMeasurementsCount = 1,
+                totalMeasuredDuration = testMeasurement.duration
+            ), values[1]
+        )
+
+        service.addMeasurement(testMeasurement)
+        assertEquals(
+            UserStatistics(
+                totalMeasurementsCount = 2,
+                totalMeasuredDuration = testMeasurement.duration * 2
+            ), values[2]
+        )
+
+        service.removeMeasurement(testMeasurement)
+        assertEquals(
+            UserStatistics(
+                totalMeasurementsCount = 1,
+                totalMeasuredDuration = testMeasurement.duration
+            ), values[3]
         )
     }
 }
