@@ -47,7 +47,17 @@ val servicesModule = module {
     }
 
     single<MeasurementService> {
-        DefaultMeasurementService()
+        DefaultMeasurementService(
+            measurementStorageService = getStorageService(),
+            leqSequenceStorageService = getStorageService(),
+            locationSequenceStorageService = getStorageService(),
+            campaignService = get(),
+            userStatisticsService = get(),
+            fileSystemService = get(),
+            microphoneProvider = get(),
+            platform = get(),
+            logger = getLogger<MeasurementService>()
+        )
     }
 
     single<UserStatisticsService> {

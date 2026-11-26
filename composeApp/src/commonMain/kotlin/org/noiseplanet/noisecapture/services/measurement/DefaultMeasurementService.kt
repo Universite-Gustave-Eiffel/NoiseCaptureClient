@@ -3,8 +3,7 @@ package org.noiseplanet.noisecapture.services.measurement
 import Platform
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import kotlinx.coroutines.flow.StateFlow
 import org.noiseplanet.noisecapture.log.Logger
 import org.noiseplanet.noisecapture.model.dao.LAeqMetrics
 import org.noiseplanet.noisecapture.model.dao.LeqRecord
@@ -20,13 +19,11 @@ import org.noiseplanet.noisecapture.services.campaign.CampaignService
 import org.noiseplanet.noisecapture.services.statistics.UserStatisticsService
 import org.noiseplanet.noisecapture.services.storage.FileSystemService
 import org.noiseplanet.noisecapture.services.storage.StorageService
-import org.noiseplanet.noisecapture.services.storage.injectStorageService
 import org.noiseplanet.noisecapture.ui.theme.NoiseLevelColorRamp
 import org.noiseplanet.noisecapture.util.dbAverage
 import org.noiseplanet.noisecapture.util.geo.FeatureCollection
 import org.noiseplanet.noisecapture.util.geo.GeoJson
 import org.noiseplanet.noisecapture.util.geo.GeoJsonBuilder
-import org.noiseplanet.noisecapture.util.injectLogger
 import org.noiseplanet.noisecapture.util.isInVuMeterRange
 import org.noiseplanet.noisecapture.util.roundTo
 import kotlin.concurrent.Volatile
@@ -40,12 +37,23 @@ import kotlin.uuid.Uuid
 /**
  * Default implementation for [MeasurementService].
  */
-@Suppress("TooManyFunctions")
-class DefaultMeasurementService : MeasurementService, KoinComponent {
+@Suppress("TooManyFunctions", "LongParameterList")
+class DefaultMeasurementService(
+    private val measurementStorageService: StorageService<Measurement>,
+    private val leqSequenceStorageService: StorageService<LeqSequenceFragment>,
+    private val locationSequenceStorageService: StorageService<LocationSequenceFragment>,
+    private val campaignService: CampaignService,
+    private val userStatisticsService: UserStatisticsService,
+    private val fileSystemService: FileSystemService,
+    private val microphoneProvider: MicrophoneProviderService,
+    private val platform: Platform,
+    private val logger: Logger,
+    private val clock: Clock = Clock.System,
+) : MeasurementService {
 
     // - Constants
 
-    private companion object {
+    companion object {
 
         /**
          * Sets the maximum number of records that can be in a sequence fragment. Whenever a
@@ -66,17 +74,6 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
     // - Properties
 
     private val laeqMetricsFlow: MutableStateFlow<LAeqMetrics?> = MutableStateFlow(null)
-
-    private val logger: Logger by injectLogger()
-    private val platform: Platform by inject()
-
-    private val measurementStorageService: StorageService<Measurement> by injectStorageService()
-    private val leqSequenceStorageService: StorageService<LeqSequenceFragment> by injectStorageService()
-    private val locationSequenceStorageService: StorageService<LocationSequenceFragment> by injectStorageService()
-    private val campaignService: CampaignService by inject()
-    private val userStatisticsService: UserStatisticsService by inject()
-    private val fileSystemService: FileSystemService by inject()
-    private val microphoneProvider: MicrophoneProviderService by inject()
 
     private var ongoingMeasurement: MutableMeasurement? = null
 
@@ -156,12 +153,12 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
         // Create a new ongoing measurement with a unique identifier and start time to now.
         ongoingMeasurement = MutableMeasurement(
             uuid = uuid ?: Uuid.random().toString(),
-            startTimestamp = Clock.System.now().toEpochMilliseconds()
+            startTimestamp = clock.now().toEpochMilliseconds()
         )
         logger.info("Starting new measurement with id ${ongoingMeasurement?.uuid}")
     }
 
-    override fun getOngoingMeasurementLaeqMetricsFlow(): Flow<LAeqMetrics?> {
+    override fun getOngoingMeasurementLaeqMetricsFlow(): StateFlow<LAeqMetrics?> {
         return laeqMetricsFlow
     }
 
@@ -243,6 +240,7 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
             }
         }
         ongoingMeasurement = null
+        laeqMetricsFlow.emit(null)
     }
 
     /**
@@ -347,7 +345,6 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
             // Then return value
             return geojson
         }
-
     }
 
     override suspend fun downloadRawMeasurement(uuid: String) {
@@ -415,7 +412,7 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
     private suspend fun saveOngoingMeasurement() {
         val ongoingMeasurement = ongoingMeasurement ?: return
         val leqMetrics = ongoingMeasurement.laeqMetrics ?: return
-        val now = Clock.System.now().toEpochMilliseconds()
+        val now = clock.now().toEpochMilliseconds()
 
         logger.info("Storing measurement with id ${ongoingMeasurement.uuid}")
 
@@ -434,7 +431,6 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
             campaignId = campaignService.getCurrentCampaign()?.id,
         )
         measurementStorageService.set(measurement.uuid, measurement)
-        laeqMetricsFlow.emit(null)
     }
 
     /**
