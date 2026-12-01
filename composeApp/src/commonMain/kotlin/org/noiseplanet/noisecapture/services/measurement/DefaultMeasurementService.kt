@@ -1,6 +1,7 @@
 package org.noiseplanet.noisecapture.services.measurement
 
 import Platform
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -271,7 +272,7 @@ class DefaultMeasurementService(
                 val actualLowerIndex = if (lowerIndex < 0) -(lowerIndex + 1) else lowerIndex
                 // Find the first index where element > upperBound
                 val upperIndex = allMeasurementLeqSorted.binarySearch(upperBound)
-                val actualUpperIndex = if (upperIndex < 0) -(upperIndex + 1) else upperIndex + 1
+                val actualUpperIndex = if (upperIndex < 0) -(upperIndex + 1) else upperIndex
 
                 // Count elements between actualLowerIndex (inclusive) and actualUpperIndex (exclusive)
                 val count = actualUpperIndex - actualLowerIndex
@@ -437,7 +438,8 @@ class DefaultMeasurementService(
      * Downsamples the given leq sequence to the given output values count by grouping values
      * together based on corresponding timestamp and calculating the average value of each group.
      */
-    private fun downsampleLeqSequence(
+    @VisibleForTesting
+    internal fun downsampleLeqSequence(
         leqSequence: Map<Long, Double>,
         outputValuesCount: Int = LEQ_SEQUENCE_SUMMARY_SIZE,
     ): Map<Long, Double> {
