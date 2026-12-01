@@ -23,6 +23,7 @@ import noisecapture.composeapp.generated.resources.Res
 import noisecapture.composeapp.generated.resources.ongoing_measurement_notification_body
 import noisecapture.composeapp.generated.resources.ongoing_measurement_notification_title
 import org.jetbrains.compose.resources.getString
+import org.koin.android.ext.android.get
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.noiseplanet.noisecapture.permission.Permission
@@ -30,6 +31,7 @@ import org.noiseplanet.noisecapture.permission.PermissionState
 import org.noiseplanet.noisecapture.permission.reduce
 import org.noiseplanet.noisecapture.services.permission.PermissionService
 import org.noiseplanet.noisecapture.util.NotificationProvider
+import org.noiseplanet.noisecapture.util.getLogger
 import kotlin.time.Duration
 
 
@@ -47,14 +49,7 @@ class AndroidRecordingService : RecordingService, KoinComponent {
      */
     private var wrapper: ForegroundServiceWrapper? = null
 
-    /**
-     * Will take care of delivering the recording state of the latest running wrapped service,
-     * or false if no wrapped service is currently available.
-     */
-    private val mergedIsRecordingFlow = MutableStateFlow(false)
-    private val mergedRecordingDurationFlow = MutableStateFlow(Duration.ZERO)
-
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var recordingStateRedirectionJob: Job? = null
 
     /**
@@ -86,17 +81,18 @@ class AndroidRecordingService : RecordingService, KoinComponent {
                     }
                 }
 
+            // Redirect updates from inner foreground service to outer subscribers
             recordingStateRedirectionJob = scope.launch {
                 wrapper?.innerService?.let { recordingService ->
                     coroutineScope {
                         launch {
                             recordingService.isRecordingFlow.collect {
-                                mergedIsRecordingFlow.tryEmit(it)
+                                isRecordingFlow.tryEmit(it)
                             }
                         }
                         launch {
                             recordingService.recordingDurationFlow.collect {
-                                mergedRecordingDurationFlow.tryEmit(it)
+                                recordingDurationFlow.tryEmit(it)
                             }
                         }
                     }
@@ -110,8 +106,8 @@ class AndroidRecordingService : RecordingService, KoinComponent {
         override fun onServiceDisconnected(name: ComponentName?) {
             wrapper = null
             recordingStateRedirectionJob?.cancel()
-            mergedIsRecordingFlow.tryEmit(false)
-            mergedRecordingDurationFlow.tryEmit(Duration.ZERO)
+            isRecordingFlow.tryEmit(false)
+            recordingDurationFlow.tryEmit(Duration.ZERO)
         }
     }
 
@@ -122,13 +118,13 @@ class AndroidRecordingService : RecordingService, KoinComponent {
     // - MeasurementRecordingService
 
     override val isRecording: Boolean
-        get() = mergedIsRecordingFlow.value
+        get() = isRecordingFlow.value
 
     override val isRecordingFlow: StateFlow<Boolean>
-        get() = mergedIsRecordingFlow
+        field = MutableStateFlow(value = false)
 
     override val recordingDurationFlow: StateFlow<Duration>
-        get() = mergedRecordingDurationFlow
+        field = MutableStateFlow(value = Duration.ZERO)
 
     override var onMeasurementDone: RecordingService.OnMeasurementDoneListener? = null
 
@@ -220,7 +216,14 @@ internal abstract class ForegroundServiceWrapper : KoinComponent, Service() {
     private val notificationProvider: NotificationProvider by inject()
 
     // Build inner service instance
-    val innerService = DefaultRecordingService()
+    val innerService = DefaultRecordingService(
+        measurementService = get(),
+        userLocationService = get(),
+        liveAudioService = get(),
+        audioRecordingService = get(),
+        settingsService = get(),
+        logger = getLogger()
+    )
 
 
     // - Service

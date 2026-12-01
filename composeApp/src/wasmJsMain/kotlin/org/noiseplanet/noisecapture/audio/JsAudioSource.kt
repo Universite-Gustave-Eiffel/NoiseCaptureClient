@@ -3,20 +3,23 @@
 package org.noiseplanet.noisecapture.audio
 
 import kotlinx.browser.window
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.await
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import org.khronos.webgl.get
 import org.khronos.webgl.toFloatArray
-import org.koin.core.component.KoinComponent
 import org.noiseplanet.noisecapture.interop.AudioContext
 import org.noiseplanet.noisecapture.interop.AudioNode
 import org.noiseplanet.noisecapture.interop.ScriptProcessorNode
+import org.noiseplanet.noisecapture.log.Logger
+import org.noiseplanet.noisecapture.services.audio.MicrophoneProviderService
 import org.w3c.dom.mediacapture.MediaStreamConstraints
 import org.w3c.dom.mediacapture.MediaTrackConstraints
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 
 /**
@@ -25,8 +28,11 @@ import kotlin.time.ExperimentalTime
  * For implementation details, see
  * [MDN web docs](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API)
  */
-@OptIn(ExperimentalTime::class)
-internal class JsAudioSource : AudioSource(), KoinComponent {
+internal class JsAudioSource(
+    microphoneProvider: MicrophoneProviderService,
+    logger: Logger,
+    scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) : AudioSource(microphoneProvider, logger, scope) {
 
     // - Constants
 

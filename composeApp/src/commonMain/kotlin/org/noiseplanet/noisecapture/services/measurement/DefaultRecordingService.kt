@@ -3,6 +3,7 @@ package org.noiseplanet.noisecapture.services.measurement
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,8 +15,6 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import org.noiseplanet.noisecapture.log.Logger
 import org.noiseplanet.noisecapture.model.dao.LeqSequenceFragment
 import org.noiseplanet.noisecapture.model.dao.LocationSequenceFragment
@@ -24,17 +23,24 @@ import org.noiseplanet.noisecapture.services.audio.LiveAudioService
 import org.noiseplanet.noisecapture.services.location.UserLocationService
 import org.noiseplanet.noisecapture.services.settings.SettingsKey
 import org.noiseplanet.noisecapture.services.settings.UserSettingsService
-import org.noiseplanet.noisecapture.util.injectLogger
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.ExperimentalTime
 
 
-@OptIn(FormatStringsInDatetimeFormats::class, ExperimentalTime::class)
-open class DefaultRecordingService : RecordingService, KoinComponent {
+@Suppress("LongParameterList")
+@OptIn(FormatStringsInDatetimeFormats::class)
+open class DefaultRecordingService(
+    private val measurementService: MeasurementService,
+    private val userLocationService: UserLocationService,
+    private val liveAudioService: LiveAudioService,
+    private val audioRecordingService: AudioRecordingService,
+    private val settingsService: UserSettingsService,
+    private val logger: Logger,
+    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) : RecordingService {
 
     // - Constants
 
@@ -46,23 +52,10 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
 
     // - Properties
 
-    private val measurementService: MeasurementService by inject()
-
-    private val userLocationService: UserLocationService by inject()
-    private val liveAudioService: LiveAudioService by inject()
-    private val audioRecordingService: AudioRecordingService by inject()
-    private val settingsService: UserSettingsService by inject()
-
-    private val logger: Logger by injectLogger()
-
-    private val scope = CoroutineScope(Dispatchers.Default)
     private var recordingJob: Job? = null
     private var recordingLimitJob: Job? = null
     private var audioRecordingLimitJob: Job? = null
     private var timerJob: Job? = null
-
-    private val _isRecordingFlow = MutableStateFlow(value = false)
-    private val _recordingDurationFlow = MutableStateFlow(value = Duration.ZERO)
 
     // Stores the collected acoustic indicators and location data.
     @Volatile
@@ -75,13 +68,13 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
     // - RecordingService
 
     override val isRecording: Boolean
-        get() = _isRecordingFlow.value
+        get() = isRecordingFlow.value
 
-    override val isRecordingFlow: StateFlow<Boolean>
-        get() = _isRecordingFlow
+    final override val isRecordingFlow: StateFlow<Boolean>
+        field = MutableStateFlow(value = false)
 
-    override val recordingDurationFlow: StateFlow<Duration>
-        get() = _recordingDurationFlow
+    final override val recordingDurationFlow: StateFlow<Duration>
+        field = MutableStateFlow(value = Duration.ZERO)
 
     override var onMeasurementDone: RecordingService.OnMeasurementDoneListener? = null
 
@@ -95,7 +88,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
         createMeasurementAndSubscribe()
         // Start timer
         startTimer()
-        _isRecordingFlow.tryEmit(true)
+        isRecordingFlow.tryEmit(true)
 
         // Start recording audio to an output file, if enabled
         if (settingsService.get(SettingsKey.SettingSaveAudioWithMeasurement)) {
@@ -117,7 +110,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
             audioRecordingLimitJob = scope.launch {
                 val maxDurationInSeconds =
                     settingsService.get(SettingsKey.SettingLimitSavedAudioDurationMinutes) * 60u
-                delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds)
+                delay(maxDurationInSeconds.toLong().seconds)
                 audioRecordingService.stopRecordingToFile()
             }
 
@@ -127,7 +120,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
                 recordingLimitJob = scope.launch {
                     val maxDurationInSeconds =
                         settingsService.get(SettingsKey.SettingMaxMeasurementDuration)
-                    delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds)
+                    delay(maxDurationInSeconds.toLong().seconds)
                     endAndSave()
                 }
             }
@@ -153,7 +146,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
         recordingJob?.cancel()
         recordingJob = null
 
-        _isRecordingFlow.tryEmit(false)
+        isRecordingFlow.tryEmit(false)
 
         // Stop live location updates
         userLocationService.stopUpdatingLocation()
@@ -163,7 +156,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
 
         // Stop and reset timer
         stopTimer()
-        _recordingDurationFlow.tryEmit(Duration.ZERO)
+        recordingDurationFlow.tryEmit(Duration.ZERO)
 
         measurementService.ongoingMeasurementUuid?.let { uuid ->
             // Store any uncompleted sequence fragment and store measurement
@@ -234,7 +227,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
         timerJob = scope.launch {
             while (isActive) {
                 delay(250.milliseconds)
-                _recordingDurationFlow.tryEmit(_recordingDurationFlow.value + 250.milliseconds)
+                recordingDurationFlow.tryEmit(recordingDurationFlow.value + 250.milliseconds)
             }
         }
     }

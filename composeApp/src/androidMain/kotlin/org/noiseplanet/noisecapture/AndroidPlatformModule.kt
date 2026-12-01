@@ -43,7 +43,11 @@ val platformModule: Module = module {
     }
 
     factory<AudioSource> {
-        AndroidAudioSource()
+        AndroidAudioSource(
+            context = get(),
+            microphoneProvider = get(),
+            logger = getLogger<AudioSource>()
+        )
     }
 
     factory<UserLocationProvider> {

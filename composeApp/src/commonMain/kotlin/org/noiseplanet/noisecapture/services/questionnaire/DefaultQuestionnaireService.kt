@@ -4,18 +4,18 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import noisecapture.composeapp.generated.resources.Res
-import org.koin.core.component.KoinComponent
 import org.noiseplanet.noisecapture.log.Logger
 import org.noiseplanet.noisecapture.model.dao.Questionnaire
 import org.noiseplanet.noisecapture.services.questionnaire.QuestionnaireService.Companion.DEFAULT_QUESTIONNAIRE_ID
 import org.noiseplanet.noisecapture.services.storage.StorageService
-import org.noiseplanet.noisecapture.services.storage.injectStorageService
-import org.noiseplanet.noisecapture.util.injectLogger
 
 /**
  * Default questionnaire service implementation
  */
-class DefaultQuestionnaireService : QuestionnaireService, KoinComponent {
+class DefaultQuestionnaireService(
+    private val questionnaireStorageService: StorageService<Questionnaire>,
+    private val logger: Logger,
+) : QuestionnaireService {
 
     // - Constants
 
@@ -23,12 +23,6 @@ class DefaultQuestionnaireService : QuestionnaireService, KoinComponent {
 
         const val LOCAL_QUESTIONNAIRES_DIR: String = "files"
     }
-
-
-    // - Properties
-
-    private val logger: Logger by injectLogger()
-    private val storageService: StorageService<Questionnaire> by injectStorageService()
 
 
     // - QuestionnaireService
@@ -45,7 +39,7 @@ class DefaultQuestionnaireService : QuestionnaireService, KoinComponent {
         }
         // If no cached definition was found, try downloading remotely and caching the result
         getRemoteQuestionnaire(id)?.let {
-            storageService.set(id, it)
+            questionnaireStorageService.set(id, it)
             return it
         }
         // Questionnaire could not be fetched or doesn't exist
@@ -56,7 +50,7 @@ class DefaultQuestionnaireService : QuestionnaireService, KoinComponent {
     // - Private functions
 
     private suspend fun getLocalQuestionnaire(id: String): Questionnaire? {
-        return storageService.get(id)
+        return questionnaireStorageService.get(id)
     }
 
     private suspend fun getRemoteQuestionnaire(id: String): Questionnaire? {

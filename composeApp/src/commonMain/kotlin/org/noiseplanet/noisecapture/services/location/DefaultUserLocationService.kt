@@ -2,15 +2,12 @@ package org.noiseplanet.noisecapture.services.location
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import org.noiseplanet.noisecapture.model.dao.LocationRecord
 import org.noiseplanet.noisecapture.permission.Permission
 import org.noiseplanet.noisecapture.permission.PermissionState
@@ -23,17 +20,12 @@ import org.noiseplanet.noisecapture.util.stateInWhileSubscribed
 /**
  * Default [UserLocationService] implementation
  */
-@OptIn(ExperimentalCoroutinesApi::class)
-open class DefaultUserLocationService : UserLocationService, KoinComponent {
-
-    // - Properties
-
-    private val locationProvider: UserLocationProvider by inject()
-    private val settingsService: UserSettingsService by inject()
-
-    protected val permissionService: PermissionService by inject()
-    protected val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-
+open class DefaultUserLocationService(
+    private val locationProvider: UserLocationProvider,
+    private val settingsService: UserSettingsService,
+    protected val permissionService: PermissionService,
+    protected val scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) : UserLocationService {
 
     // - UserLocationService
 

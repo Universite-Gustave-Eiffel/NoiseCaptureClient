@@ -41,7 +41,10 @@ val platformModule: Module = module {
     }
 
     factory<AudioSource> {
-        IOSAudioSource()
+        IOSAudioSource(
+            microphoneProvider = get(),
+            logger = getLogger<AudioSource>()
+        )
     }
 
     factory<UserLocationProvider> {

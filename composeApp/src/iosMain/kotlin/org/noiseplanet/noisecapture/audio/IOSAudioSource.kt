@@ -1,12 +1,15 @@
 package org.noiseplanet.noisecapture.audio
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.get
 import kotlinx.cinterop.pointed
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.value
-import org.koin.core.component.KoinComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import org.noiseplanet.noisecapture.log.Logger
+import org.noiseplanet.noisecapture.services.audio.MicrophoneProviderService
 import org.noiseplanet.noisecapture.util.NSNotificationListener
 import org.noiseplanet.noisecapture.util.getInput
 import org.noiseplanet.noisecapture.util.runCatchingNSError
@@ -32,15 +35,18 @@ import platform.AVFAudio.setPreferredSampleRate
 import platform.Foundation.NSNotification
 import platform.Foundation.NSTimeInterval
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 /**
  * iOS [AudioSource] implementation using [AVAudioEngine]
  *
  * [Swift documentation](https://developer.apple.com/documentation/avfaudio/avaudioengine)
  */
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class, ExperimentalTime::class)
-internal class IOSAudioSource : AudioSource(), KoinComponent {
+@OptIn(ExperimentalForeignApi::class)
+internal class IOSAudioSource(
+    microphoneProvider: MicrophoneProviderService,
+    logger: Logger,
+    scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) : AudioSource(microphoneProvider, logger, scope) {
 
     // - Constants
 

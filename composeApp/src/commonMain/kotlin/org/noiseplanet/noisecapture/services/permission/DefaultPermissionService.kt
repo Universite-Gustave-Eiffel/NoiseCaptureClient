@@ -1,6 +1,7 @@
 package org.noiseplanet.noisecapture.services.permission
 
 import kotlinx.coroutines.flow.StateFlow
+import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.qualifier.named
 import org.noiseplanet.noisecapture.permission.Permission
@@ -10,7 +11,7 @@ import org.noiseplanet.noisecapture.permission.delegate.PermissionDelegate
 /**
  * Default [PermissionService] implementation
  */
-internal class DefaultPermissionService : PermissionService {
+internal class DefaultPermissionService : PermissionService, KoinComponent {
 
     // - PermissionService
 

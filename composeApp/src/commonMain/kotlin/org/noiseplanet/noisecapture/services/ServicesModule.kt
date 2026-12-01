@@ -29,7 +29,13 @@ val servicesModule = module {
     }
 
     single<LiveAudioService> {
-        DefaultLiveAudioService()
+        DefaultLiveAudioService(
+            audioSource = get(),
+            permissionService = get(),
+            settingsService = get(),
+            microphoneProvider = get(),
+            logger = getLogger<LiveAudioService>()
+        )
     }
 
     single<UserSettingsService> {
@@ -39,11 +45,22 @@ val servicesModule = module {
     }
 
     single<UserLocationService> {
-        DefaultUserLocationService()
+        DefaultUserLocationService(
+            locationProvider = get(),
+            settingsService = get(),
+            permissionService = get()
+        )
     }
 
     single<RecordingService> {
-        DefaultRecordingService()
+        DefaultRecordingService(
+            measurementService = get(),
+            userLocationService = get(),
+            liveAudioService = get(),
+            audioRecordingService = get(),
+            settingsService = get(),
+            logger = getLogger<RecordingService>()
+        )
     }
 
     single<MeasurementService> {
@@ -75,6 +92,9 @@ val servicesModule = module {
     }
 
     single<QuestionnaireService> {
-        DefaultQuestionnaireService()
+        DefaultQuestionnaireService(
+            questionnaireStorageService = get(),
+            logger = getLogger<QuestionnaireService>()
+        )
     }
 }

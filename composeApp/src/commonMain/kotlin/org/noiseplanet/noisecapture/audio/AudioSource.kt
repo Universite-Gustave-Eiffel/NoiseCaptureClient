@@ -11,17 +11,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import org.noiseplanet.noisecapture.log.Logger
 import org.noiseplanet.noisecapture.services.audio.MicrophoneProviderService
-import org.noiseplanet.noisecapture.util.injectLogger
 
 /**
  * Common interface to access Audio samples from device microphone.
  * Each platform will supply its own implementation
  */
-abstract class AudioSource : KoinComponent {
+abstract class AudioSource(
+    protected val microphoneProvider: MicrophoneProviderService,
+    protected val logger: Logger,
+    protected val scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) {
 
     // - Associated types
 
@@ -56,27 +57,21 @@ abstract class AudioSource : KoinComponent {
 
     // - Properties
 
-    protected val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-
-    protected val microphoneProvider: MicrophoneProviderService = get()
-    protected val logger: Logger by injectLogger()
-
-    private val _audioSamples = MutableSharedFlow<AudioSamples>(
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-        replay = 1,
-    )
-    private val _state = MutableStateFlow(State.UNINITIALIZED)
-
     /**
      * A flow of audio samples that will be emitted by the audio source whenever it
      * is currently recording.
      */
-    val audioSamples: SharedFlow<AudioSamples> = _audioSamples
+    val audioSamples: SharedFlow<AudioSamples>
+        field = MutableSharedFlow<AudioSamples>(
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+            replay = 1,
+        )
 
     /**
      * A flow of audio source states
      */
-    val state: StateFlow<State> = _state
+    val state: StateFlow<State>
+        field = MutableStateFlow(State.UNINITIALIZED)
 
 
     // - Lifecycle
@@ -106,7 +101,7 @@ abstract class AudioSource : KoinComponent {
             return
         }
         runCatching { setupInternal() }
-            .onSuccess { _state.tryEmit(State.READY) }
+            .onSuccess { state.tryEmit(State.READY) }
             .onFailure { logger.error("Error while setting up audio source", it) }
     }
 
@@ -129,7 +124,7 @@ abstract class AudioSource : KoinComponent {
             State.READY, State.PAUSED -> {
                 logger.debug("Starting audio source.")
                 runCatching { startInternal() }
-                    .onSuccess { _state.tryEmit(State.RUNNING) }
+                    .onSuccess { state.tryEmit(State.RUNNING) }
                     .onFailure { logger.error("Error while starting audio source", it) }
             }
         }
@@ -149,7 +144,7 @@ abstract class AudioSource : KoinComponent {
             State.RUNNING -> {
                 logger.debug("Pausing audio source.")
                 runCatching { pauseInternal() }
-                    .onSuccess { _state.tryEmit(State.PAUSED) }
+                    .onSuccess { state.tryEmit(State.PAUSED) }
                     .onFailure { logger.error("Error while starting audio source", it) }
             }
 
@@ -171,7 +166,7 @@ abstract class AudioSource : KoinComponent {
             return
         }
         runCatching { releaseInternal() }
-            .onSuccess { _state.tryEmit(State.UNINITIALIZED) }
+            .onSuccess { state.tryEmit(State.UNINITIALIZED) }
             .onFailure { logger.error("Error while starting audio source", it) }
     }
 
@@ -234,6 +229,6 @@ abstract class AudioSource : KoinComponent {
      * Broadcast new audio samples through internal shared flow.
      */
     protected fun emitAudioSamples(samples: AudioSamples) {
-        _audioSamples.tryEmit(samples)
+        audioSamples.tryEmit(samples)
     }
 }
