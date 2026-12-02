@@ -62,7 +62,7 @@ abstract class AudioSource(
      * is currently recording.
      */
     val audioSamples: SharedFlow<AudioSamples>
-        field = MutableSharedFlow<AudioSamples>(
+        field = MutableSharedFlow(
             onBufferOverflow = BufferOverflow.DROP_OLDEST,
             replay = 1,
         )
