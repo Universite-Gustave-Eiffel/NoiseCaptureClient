@@ -93,7 +93,7 @@ val servicesModule = module {
 
     single<QuestionnaireService> {
         DefaultQuestionnaireService(
-            questionnaireStorageService = get(),
+            questionnaireStorageService = getStorageService(),
             logger = getLogger<QuestionnaireService>()
         )
     }
