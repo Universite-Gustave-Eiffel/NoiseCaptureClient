@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +38,7 @@ open class DefaultRecordingService(
     private val audioRecordingService: AudioRecordingService,
     private val settingsService: UserSettingsService,
     private val logger: Logger,
+    private val clock: Clock = Clock.System,
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
 ) : RecordingService {
 
@@ -92,7 +92,7 @@ open class DefaultRecordingService(
 
         // Start recording audio to an output file, if enabled
         if (settingsService.get(SettingsKey.SettingSaveAudioWithMeasurement)) {
-            val formattedDateTime = Clock.System.now().format(
+            val formattedDateTime = clock.now().format(
                 DateTimeComponents.Format { byUnicodePattern(OUTPUT_FILE_DATE_FORMAT) }
             )
             audioRecordingService.startRecordingToFile(outputFileName = "recording_$formattedDateTime")
@@ -187,34 +187,32 @@ open class DefaultRecordingService(
 
         // Start listening to the various data sources during the recording session
         recordingJob = scope.launch {
-            coroutineScope {
-                // Subscribe to location updates
-                launch {
-                    userLocationService.liveLocation.collect { location ->
-                        logger.debug("New location received: $location")
-                        measurementService.pushToOngoingMeasurement(location)
-                    }
+            // Subscribe to location updates
+            launch {
+                userLocationService.liveLocation.collect { location ->
+                    logger.debug("New location received: $location")
+                    measurementService.pushToOngoingMeasurement(location)
                 }
+            }
 
-                // Subscribe to noise level updates
-                launch {
-                    liveAudioService.getLeqRecordsFlow().collect {
-                        measurementService.pushToOngoingMeasurement(it)
-                    }
+            // Subscribe to noise level updates
+            launch {
+                liveAudioService.getLeqRecordsFlow().collect {
+                    measurementService.pushToOngoingMeasurement(it)
                 }
+            }
 
-                // Subscribe to audio service state updates
-                launch {
-                    liveAudioService.isRunning.collect { isRunning ->
-                        if (!isRecording) return@collect
+            // Subscribe to audio service state updates
+            launch {
+                liveAudioService.isRunning.collect { isRunning ->
+                    if (!isRecording) return@collect
 
-                        // If a recording session is running, when audio source pauses or resumes,
-                        // propagate the state change to the recording timer.
-                        if (isRunning) {
-                            startTimer()
-                        } else {
-                            stopTimer()
-                        }
+                    // If a recording session is running, when audio source pauses or resumes,
+                    // propagate the state change to the recording timer.
+                    if (isRunning) {
+                        startTimer()
+                    } else {
+                        stopTimer()
                     }
                 }
             }

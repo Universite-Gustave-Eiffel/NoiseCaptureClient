@@ -1,7 +1,6 @@
 package org.noiseplanet.noisecapture.mock
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.noiseplanet.noisecapture.TestLogger
 import org.noiseplanet.noisecapture.audio.AudioSamples
 import org.noiseplanet.noisecapture.audio.AudioSource
@@ -10,7 +9,6 @@ import org.noiseplanet.noisecapture.services.audio.MicrophoneProviderService
 import kotlin.random.Random
 import kotlin.time.Clock
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class MockAudioSource(
     microphoneProvider: MicrophoneProviderService,
     scope: CoroutineScope,
@@ -42,8 +40,8 @@ class MockAudioSource(
         // Does nothing
     }
 
-    suspend fun mockEmitSamples() {
-        emitAudioSamplesTest(
+    fun mockEmitSamples() {
+        emitAudioSamples(
             AudioSamples(
                 timestamp = clock.now().toEpochMilliseconds(),
                 samples = FloatArray(bufferSize) { Random.nextFloat() },
