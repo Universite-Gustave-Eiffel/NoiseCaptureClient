@@ -9,7 +9,7 @@ import org.noiseplanet.noisecapture.ui.theme.AppTheme
 /**
  * Entry point of the Compose app.
  *
- * @param navController Root navigation controller. Can be overridden for platform specific customisation.
+ * @param onNavHostReady Callback triggered when navigation host is configured and ready. Root navigation controller. Can be overridden for platform specific customisation.
  */
 @Composable
 @Preview
