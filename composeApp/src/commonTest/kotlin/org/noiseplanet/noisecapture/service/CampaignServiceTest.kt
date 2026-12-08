@@ -1,6 +1,5 @@
 package org.noiseplanet.noisecapture.service
 
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.noiseplanet.noisecapture.TestClock
 import org.noiseplanet.noisecapture.mock.MockUserSettingsService
@@ -75,7 +74,32 @@ class CampaignServiceTest {
         campaignService.enroll(campaign)
         assertEquals(campaign, campaignService.getCurrentCampaign())
 
-        delay(2.seconds)
+        testScheduler.advanceTimeBy(2.seconds)
         assertNull(campaignService.getCurrentCampaign())
+    }
+
+    @Test
+    fun testCampaignNotStarted() = runTest {
+        val clock = TestClock(testScheduler)
+        val settingsService = MockUserSettingsService()
+        val campaignService = DefaultCampaignService(
+            userSettingsService = settingsService,
+            clock = clock,
+        )
+        val campaignNotStarted = Campaign(
+            id = "test",
+            code = "123456",
+            title = "test",
+            startTimestamp = clock.now().toEpochMilliseconds() + 500,
+            endTimestamp = clock.now().toEpochMilliseconds() + 1_000
+        )
+
+        campaignService.enroll(campaignNotStarted)
+        assertEquals(campaignNotStarted, campaignService.getCurrentCampaign())
+        assertNull(campaignService.getCurrentCampaign(activeOnly = true))
+
+        testScheduler.advanceTimeBy(2.seconds)
+        assertNull(campaignService.getCurrentCampaign())
+        assertNull(campaignService.getCurrentCampaign(activeOnly = true))
     }
 }
