@@ -62,7 +62,7 @@ class JSMicrophoneProviderService : MicrophoneProviderService(), KoinComponent {
         return window.navigator.mediaDevices.enumerateDevices()
             .await()
             .toList()
-            .filter { it.kind == MediaDeviceKind.Companion.AUDIOINPUT }
+            .filter { it.kind == MediaDeviceKind.AUDIOINPUT }
             .map {
                 MicrophoneInfo(
                     id = it.deviceId,

@@ -21,7 +21,7 @@ class IOSMicrophoneProviderService : MicrophoneProviderService(), KoinComponent 
 
     // - Properties
 
-    private val audioSession = AVAudioSession.Companion.sharedInstance()
+    private val audioSession = AVAudioSession.sharedInstance()
     private val inputsChangeListener = NSNotificationListener(
         notificationName = AVAudioSessionRouteChangeNotification,
         `object` = audioSession,
