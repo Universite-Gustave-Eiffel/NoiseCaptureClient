@@ -429,7 +429,7 @@ class DefaultMeasurementService(
             recordedAudioUrl = ongoingMeasurement.recordedAudioUrl,
             laeqMetrics = leqMetrics.copy(average = leqMetrics.average.roundTo(1)),
             calibrationProfile = microphoneProvider.currentCalibrationProfile.value,
-            campaignId = campaignService.getCurrentCampaign()?.id,
+            campaignId = campaignService.getCurrentCampaign(activeOnly = true)?.id,
         )
         measurementStorageService.set(measurement.uuid, measurement)
     }

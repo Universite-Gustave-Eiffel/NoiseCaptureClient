@@ -18,12 +18,15 @@ class DefaultCampaignService(
 
     // - CampaignService
 
-    override fun getCurrentCampaign(): Campaign? {
+    override fun getCurrentCampaign(activeOnly: Boolean): Campaign? {
         val storedCampaign = userSettingsService.get(SettingsKey.CurrentCampaign) ?: return null
 
         if (storedCampaign.isExpired(clock)) {
             // Stored campaign has expired, clear and return null
             userSettingsService.set(SettingsKey.CurrentCampaign, null)
+            return null
+        }
+        if (activeOnly && !storedCampaign.hasStarted(clock)) {
             return null
         }
         return storedCampaign

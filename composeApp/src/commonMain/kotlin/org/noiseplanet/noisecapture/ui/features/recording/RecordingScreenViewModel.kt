@@ -11,7 +11,6 @@ import noisecapture.composeapp.generated.resources.measurement_title
 import org.jetbrains.compose.resources.StringResource
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import org.noiseplanet.noisecapture.model.dao.Campaign
 import org.noiseplanet.noisecapture.services.campaign.CampaignService
 import org.noiseplanet.noisecapture.services.location.UserLocationService
 import org.noiseplanet.noisecapture.services.measurement.RecordingService
@@ -23,11 +22,8 @@ import org.noiseplanet.noisecapture.ui.components.secondaryContainerColors
 import org.noiseplanet.noisecapture.ui.components.tertiaryContainerColors
 import org.noiseplanet.noisecapture.ui.components.transparentContainerColors
 import org.noiseplanet.noisecapture.ui.theme.Noise
-import kotlin.time.Clock
 
-class RecordingScreenViewModel(
-    private val clock: Clock = Clock.System,
-) : ViewModel(), ScreenViewModel, KoinComponent {
+class RecordingScreenViewModel : ViewModel(), ScreenViewModel, KoinComponent {
 
     // - Properties
 
@@ -44,10 +40,9 @@ class RecordingScreenViewModel(
     var shouldOpenDetailsOnceDone: Boolean = true
 
     val isLocationAvailable = locationService.isLocationAvailable
-    val campaign: Campaign? = campaignService.getCurrentCampaign()
-    val questionnaireId: String = campaign?.let {
-        if (campaign.hasStarted(clock)) campaign.questionnaireId else null
-    } ?: QuestionnaireService.DEFAULT_QUESTIONNAIRE_ID
+    val questionnaireId: String = campaignService
+        .getCurrentCampaign(activeOnly = true)?.questionnaireId
+        ?: QuestionnaireService.DEFAULT_QUESTIONNAIRE_ID
 
 
     // - ScreenViewModel
