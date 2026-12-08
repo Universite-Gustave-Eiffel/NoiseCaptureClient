@@ -1,7 +1,6 @@
 package org.noiseplanet.noisecapture.model.dao
 
 import kotlinx.serialization.Serializable
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
@@ -22,7 +21,6 @@ val LeqSequenceFragment.Companion.VERSION: Int get() = 1
  *         https://github.com/Kotlin/KEEP/blob/explicit-backing-fields-re/proposals/explicit-backing-fields.md
  */
 @Serializable
-@OptIn(ExperimentalUuidApi::class)
 data class LeqSequenceFragment(
     override val uuid: String = Uuid.random().toString(),
     override val index: Int,

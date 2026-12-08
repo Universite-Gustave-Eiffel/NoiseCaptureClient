@@ -30,10 +30,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.ExperimentalTime
 
 
-@OptIn(FormatStringsInDatetimeFormats::class, ExperimentalTime::class)
+@OptIn(FormatStringsInDatetimeFormats::class)
 open class DefaultRecordingService : RecordingService, KoinComponent {
 
     // - Constants

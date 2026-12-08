@@ -3,7 +3,6 @@ package org.noiseplanet.noisecapture.signal
 import IgnoreAndroid
 import kotlinx.coroutines.test.runTest
 import noisecapture.composeapp.generated.resources.Res
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.noiseplanet.noisecapture.audio.signal.AntiAliasing
 import org.noiseplanet.noisecapture.audio.signal.Bandpass
 import org.noiseplanet.noisecapture.audio.signal.GeneralConfiguration
@@ -1452,7 +1451,6 @@ class SpectrumChannelTest {
      *       - Find an alternative way to inject the raw data into the test case than trying to
      *         access the test device file system.
      */
-    @OptIn(ExperimentalResourceApi::class)
     @IgnoreAndroid
     @Test
     fun testSpeak() = runTest {

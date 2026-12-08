@@ -15,11 +15,9 @@ import org.noiseplanet.noisecapture.ui.components.appbar.ScreenViewModel
 import org.noiseplanet.noisecapture.util.DateUtil
 import org.noiseplanet.noisecapture.util.millisecondsToFormattedDateTime
 import org.noiseplanet.noisecapture.util.stateInWhileSubscribed
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 
-@OptIn(ExperimentalTime::class)
 class DetailsScreenViewModel(
     val measurementId: String,
 ) : ViewModel(), ScreenViewModel, KoinComponent {

@@ -16,7 +16,6 @@ import org.noiseplanet.noisecapture.interop.ScriptProcessorNode
 import org.w3c.dom.mediacapture.MediaStreamConstraints
 import org.w3c.dom.mediacapture.MediaTrackConstraints
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 
 /**
@@ -25,7 +24,6 @@ import kotlin.time.ExperimentalTime
  * For implementation details, see
  * [MDN web docs](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API)
  */
-@OptIn(ExperimentalTime::class)
 internal class JsAudioSource : AudioSource(), KoinComponent {
 
     // - Constants
