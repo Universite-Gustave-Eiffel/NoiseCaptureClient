@@ -42,7 +42,7 @@ class LastMeasurementsViewModel : ViewModel(), KoinComponent {
             val durationString = HumanReadable.duration(
                 statistics.totalMeasuredDuration.milliseconds
             )
-            val (durationValue, durationUnit) = durationString.split(" ")
+            val [durationValue, durationUnit] = durationString.split(" ")
 
             ViewState.ContentReady(
                 measurementsCount = statistics.totalMeasurementsCount,

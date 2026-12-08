@@ -62,7 +62,7 @@ object GeoJsonBuilder {
                 lat = lat,
                 lon = lon,
                 timestamp = coord.key,
-                laeq = laeqs.map { (_, value) -> value }.dbAverage().roundTo(1)
+                laeq = laeqs.map { [_, value] -> value }.dbAverage().roundTo(1)
             )
             return FeatureCollection(features = listOf(feature))
         }
@@ -213,7 +213,7 @@ object GeoJsonBuilder {
             val laeqs = fragment.timestamp.zip(fragment.laeq)
             accumulator + laeqs
         }
-        .filter { (_, laeq) ->
+        .filter { [_, laeq] ->
             laeq.isInVuMeterRange()
         }
         .entries

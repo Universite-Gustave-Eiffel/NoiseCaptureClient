@@ -68,7 +68,7 @@ val platformModule: Module = module {
         IOSFilePickerEventBus()
     }
 
-    factory<AudioPlayer> { (filePath: String) ->
+    factory<AudioPlayer> { [filePath: String] ->
         IOSAudioPlayer(filePath)
     }
 

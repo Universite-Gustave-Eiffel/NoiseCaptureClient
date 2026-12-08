@@ -18,7 +18,7 @@ import org.noiseplanet.noisecapture.ui.navigation.QuestionnaireRoute
 
 val screensModule = module {
 
-    viewModel { (onClickSettingsButton: () -> Unit) ->
+    viewModel { [onClickSettingsButton: () -> Unit] ->
         HomeScreenViewModel(
             onClickSettingsButton = onClickSettingsButton,
         )
@@ -28,7 +28,7 @@ val screensModule = module {
         RecordingScreenViewModel()
     }
 
-    viewModel { (route: DetailsRoute) ->
+    viewModel { [route: DetailsRoute] ->
         DetailsScreenViewModel(route.measurementId)
     }
 
@@ -52,7 +52,7 @@ val screensModule = module {
         OnboardingScreenViewModel()
     }
 
-    viewModel { (route: QuestionnaireRoute) ->
+    viewModel { [route: QuestionnaireRoute] ->
         QuestionnaireScreenViewModel(
             measurementId = route.measurementId,
             questionnaireId = route.questionnaireId,

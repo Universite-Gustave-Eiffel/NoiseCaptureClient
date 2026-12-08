@@ -46,10 +46,10 @@ object NoiseLevelColorRamp {
         variant: ColorVariant = ColorVariant.MEDIUM,
     ): Map<Double, Color> {
         return palette
-            .mapValues { (_, value) ->
+            .mapValues { [_, value] ->
                 value.getVariant(variant)
             }
-            .mapKeys { (spl, _) ->
+            .mapKeys { [spl, _] ->
                 // Map spl index to a value between 0 and 1 based on min/max dB values
                 val rampIndex = (spl - dbMin) / (dbMax - dbMin)
 
@@ -103,7 +103,7 @@ object NoiseLevelColorRamp {
         variant: ColorVariant = ColorVariant.MEDIUM,
         descendingOrder: Boolean = false,
     ): List<Pair<String, Color>> {
-        val legendList = palette.filter { (level, _) -> level > 0 }.toList()
+        val legendList = palette.filter { [level, _] -> level > 0 }.toList()
 
         val legend = legendList.mapIndexed { index, (level, color) ->
             val label = when (index) {

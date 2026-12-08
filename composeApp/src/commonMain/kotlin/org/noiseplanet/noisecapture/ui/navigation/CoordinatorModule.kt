@@ -15,7 +15,7 @@ val coordinatorModule = module {
         RootCoordinatorViewModel()
     }
 
-    viewModel { (permissionPromptFlow: SharedFlow<PermissionPrompt?>) ->
+    viewModel { [permissionPromptFlow: SharedFlow<PermissionPrompt?>] ->
         RequestPermissionModalViewModel(permissionPromptFlow)
     }
 

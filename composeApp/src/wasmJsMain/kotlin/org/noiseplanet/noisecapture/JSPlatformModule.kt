@@ -53,7 +53,7 @@ val platformModule: Module = module {
         OPFSFileSystemService()
     }
 
-    factory<AudioPlayer> { (filePath: String) ->
+    factory<AudioPlayer> { [filePath: String] ->
         JSAudioPlayer(filePath)
     }
 
