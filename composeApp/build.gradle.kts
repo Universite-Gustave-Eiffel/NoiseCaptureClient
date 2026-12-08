@@ -23,9 +23,7 @@ plugins {
 buildkonfig {
     val appVersionName = rootProject.extra.get("versionName") as String
     val appVersionCode = rootProject.extra.get("versionCode") as String
-    val appPackageName: String by project
-
-    packageName = appPackageName
+    packageName = project.property("appPackageName") as String
 
     defaultConfigs {
         buildConfigField(Type.STRING, name = "versionName", value = appVersionName, const = true)

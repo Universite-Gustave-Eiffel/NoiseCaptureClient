@@ -22,8 +22,8 @@ kotlin {
         implementation(libs.koin.android)
     }
 
-    val appPackageName: String by project
-    val androidAppId: String by project
+    val appPackageName = project.property("appPackageName") as String
+    val androidAppId = project.property("androidAppId") as String
     val appVersionName = rootProject.extra.get("versionName") as String
     val appVersionCode = rootProject.extra.get("versionCode") as String
 
