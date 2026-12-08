@@ -1,6 +1,8 @@
 package org.noiseplanet.noisecapture.model.dao
 
 import kotlinx.serialization.Serializable
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * A campaign of measurement in which users can participate.
@@ -24,4 +26,19 @@ data class Campaign(
     val startTimestamp: Long? = null,
     val endTimestamp: Long? = null,
     val questionnaireId: String? = null,
-)
+) {
+
+    // Public functions
+
+    fun hasStarted(clock: Clock = Clock.System): Boolean {
+        return startTimestamp?.let {
+            clock.now() >= Instant.fromEpochMilliseconds(it)
+        } ?: true
+    }
+
+    fun isExpired(clock: Clock = Clock.System): Boolean {
+        return endTimestamp?.let {
+            clock.now() > Instant.fromEpochMilliseconds(it)
+        } ?: false
+    }
+}
