@@ -43,7 +43,7 @@ class IOSMicrophoneProviderService : MicrophoneProviderService(), KoinComponent 
 
     override suspend fun getCurrentlyAvailableInputs(): List<MicrophoneInfo> {
         return audioSession.availableInputs
-            ?.mapNotNull { it as? AVAudioSessionPortDescription }
+            ?.filterIsInstance<AVAudioSessionPortDescription>()
             ?.map { it.toMicrophoneInfo() }
             ?.filterNot { it.type == MicrophoneType.UNKNOWN }
             .orEmpty()
