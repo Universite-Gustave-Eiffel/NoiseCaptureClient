@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Measurement campaigns (#335)
+- Measurement campaigns (#335, #347)
 - Improve audio recording stability with unit testing (#343)
 
 ### Fixed
