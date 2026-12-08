@@ -133,7 +133,7 @@ kotlin {
 
         wasmJsMain.dependencies {
             implementation(libs.kstore.storage)
-            implementation(npm("@zip.js/zip.js", libs.versions.zipjs.get()))
+            npm("@zip.js/zip.js", libs.versions.zipjs.get())
         }
 
         commonTest {
