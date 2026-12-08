@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.stateIn
+import kotlin.time.Duration.Companion.milliseconds
 
 
 /**
@@ -33,7 +34,7 @@ fun <T> Flow<T>.throttleLatest(delayMillis: Long, emitFirstValue: Boolean = true
                 firstEmit = false
             }
         }
-    }, this.sample(delayMillis))
+    }, this.sample(delayMillis.milliseconds))
 }
 
 

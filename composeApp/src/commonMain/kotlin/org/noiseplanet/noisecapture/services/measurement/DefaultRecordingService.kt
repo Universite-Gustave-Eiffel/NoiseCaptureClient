@@ -117,7 +117,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
             audioRecordingLimitJob = scope.launch {
                 val maxDurationInSeconds =
                     settingsService.get(SettingsKey.SettingLimitSavedAudioDurationMinutes) * 60u
-                delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds)
+                delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds.milliseconds)
                 audioRecordingService.stopRecordingToFile()
             }
 
@@ -127,7 +127,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
                 recordingLimitJob = scope.launch {
                     val maxDurationInSeconds =
                         settingsService.get(SettingsKey.SettingMaxMeasurementDuration)
-                    delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds)
+                    delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds.milliseconds)
                     endAndSave()
                 }
             }

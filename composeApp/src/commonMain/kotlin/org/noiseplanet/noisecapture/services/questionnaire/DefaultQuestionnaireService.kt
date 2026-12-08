@@ -11,6 +11,7 @@ import org.noiseplanet.noisecapture.services.questionnaire.QuestionnaireService.
 import org.noiseplanet.noisecapture.services.storage.StorageService
 import org.noiseplanet.noisecapture.services.storage.injectStorageService
 import org.noiseplanet.noisecapture.util.injectLogger
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Default questionnaire service implementation
@@ -61,7 +62,7 @@ class DefaultQuestionnaireService : QuestionnaireService, KoinComponent {
 
     private suspend fun getRemoteQuestionnaire(id: String): Questionnaire? {
         // TODO: Fetch questionnaire remotely
-        delay(500L)
+        delay(500L.milliseconds)
 
         try {
             val data = Res.readBytes("files/$id.json").decodeToString()
