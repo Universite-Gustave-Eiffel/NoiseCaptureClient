@@ -181,7 +181,7 @@ fun RnePlotView(
             ) {
                 legendData.chunked(6).forEach { chunk ->
                     Column {
-                        chunk.forEachIndexed { index, (label, color) ->
+                        chunk.forEachIndexed { index, [label, color] ->
                             val trueIndex = legendData.indexOfFirst { it.first == label }
                             LegendElement(color, label, trueIndex)
                         }

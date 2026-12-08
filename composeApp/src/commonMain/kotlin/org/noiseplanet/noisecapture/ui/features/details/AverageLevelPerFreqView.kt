@@ -103,7 +103,7 @@ fun AverageLevelPerFreqView(
                 ),
             ) {
                 VerticalBarPlot(
-                    data = avgLevelPerFreq.toList().map { (freq, level) ->
+                    data = avgLevelPerFreq.toList().map { [freq, level] ->
                         DefaultVerticalBarPlotEntry(
                             x = freq,
                             y = DefaultBarPosition(0.0, level)

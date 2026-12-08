@@ -64,7 +64,7 @@ fun MapLegendView() {
             )
         }
 
-        items.forEach { (value, color) ->
+        items.forEach { [value, color] ->
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,

@@ -55,7 +55,7 @@ internal class AndroidAudioSource : AudioSource(), KoinComponent {
 
     override suspend fun setupInternal() {
         // Get suitable audio source configuration for the current device
-        val (sampleRate, minBufferSize) = getSampleRateAndMinBufferSize() ?: run {
+        val [sampleRate, minBufferSize] = getSampleRateAndMinBufferSize() ?: run {
             logger.error("Could not get suitable sample rate (48.0 or 44.1 kHz)")
             return
         }
@@ -115,7 +115,7 @@ internal class AndroidAudioSource : AudioSource(), KoinComponent {
     private fun getSampleRateAndMinBufferSize(): Pair<Int, Int>? {
         return SUITABLE_SAMPLE_RATES
             .map { Pair(it, AudioRecord.getMinBufferSize(it, CHANNEL, ENCODING)) }
-            .filterNot { (_, minBufferSize) ->
+            .filterNot { [_, minBufferSize] ->
                 minBufferSize == AudioRecord.ERROR_BAD_VALUE || minBufferSize == AudioRecord.ERROR
             }
             .firstOrNull()

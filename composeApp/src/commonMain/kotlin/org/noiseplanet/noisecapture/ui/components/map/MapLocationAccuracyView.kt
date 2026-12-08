@@ -51,7 +51,7 @@ fun MapLocationAccuracyView(
     // Don't render this view if location is unknown
     if (locationAccuracy < 0) return
 
-    val (containerColors, icon) = if (isSignalPoor) {
+    val [containerColors, icon] = if (isSignalPoor) {
         Pair(
             Color.Noise.six.secondaryContainerColors(hasDropShadow = true),
             Res.drawable.wrong_location

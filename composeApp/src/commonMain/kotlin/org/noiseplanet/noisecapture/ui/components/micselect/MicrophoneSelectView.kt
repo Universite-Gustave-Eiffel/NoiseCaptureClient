@@ -51,7 +51,7 @@ fun MicrophoneSelectView(
     Box(
         modifier = modifier.clickable { showMicrophoneSelectMenu = true }
     ) {
-        activeDevice?.getTitleAndDescription()?.let { (title, description) ->
+        activeDevice?.getTitleAndDescription()?.let { [title, description] ->
             Column(modifier = Modifier.padding(contentPadding)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -82,7 +82,7 @@ fun MicrophoneSelectView(
             modifier = modifier,
         ) {
             availableDevices.forEach { device ->
-                val (title, description) = device.getTitleAndDescription()
+                val [title, description] = device.getTitleAndDescription()
 
                 NCDropdownMenuItem(
                     label = title,

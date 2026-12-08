@@ -57,7 +57,7 @@ object GeoJsonBuilder {
         // If we only have a single point (user is stationary), calculate average of all LAEq values
         if (coords.size == 1) {
             val coord = coords.first()
-            val (lat, lon) = coord.value
+            val [lat, lon] = coord.value
             val feature = pointFeatureFromValues(
                 lat = lat,
                 lon = lon,
@@ -180,8 +180,8 @@ object GeoJsonBuilder {
                 prevPoint = entry.value
                 return@filterIndexed true
             }
-            val (prevLat, prevLon) = prevPoint ?: return@filterIndexed false
-            val (currLat, currLon) = entry.value
+            val [prevLat, prevLon] = prevPoint ?: return@filterIndexed false
+            val [currLat, currLon] = entry.value
 
             // Compute distance between last and current point
             val dist = GeoUtil.equirectangularDistance(prevLat, prevLon, currLat, currLon) * 1_000.0

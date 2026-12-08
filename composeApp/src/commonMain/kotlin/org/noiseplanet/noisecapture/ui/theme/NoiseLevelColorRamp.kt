@@ -105,7 +105,7 @@ object NoiseLevelColorRamp {
     ): List<Pair<String, Color>> {
         val legendList = palette.filter { [level, _] -> level > 0 }.toList()
 
-        val legend = legendList.mapIndexed { index, (level, color) ->
+        val legend = legendList.mapIndexed { index, [level, color] ->
             val label = when (index) {
                 0 -> "<${level.toInt()}"
                 legendList.lastIndex -> ">${level.toInt()}"

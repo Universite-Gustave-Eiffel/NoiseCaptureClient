@@ -186,7 +186,7 @@ class MapViewModel(
             workerCount = WORKER_COUNT,
             initialValuesBuilder = {
                 // Move the map to its initial scale and centroid.
-                val (x, y) = GeoUtil.lonLatToNormalizedWebMercator(
+                val [x, y] = GeoUtil.lonLatToNormalizedWebMercator(
                     latitude = DEFAULT_LATITUDE,
                     longitude = DEFAULT_LONGITUDE
                 )
@@ -239,7 +239,7 @@ class MapViewModel(
         }
 
         settingsService.get(SettingsKey.MapLastKnownLocation)?.let { locationRecord ->
-            val (x, y) = GeoUtil.lonLatToNormalizedWebMercator(
+            val [x, y] = GeoUtil.lonLatToNormalizedWebMercator(
                 latitude = locationRecord.lat,
                 longitude = locationRecord.lon,
             )
@@ -255,7 +255,7 @@ class MapViewModel(
                 while (isActive) {
                     locationService.liveLocation.collect { locationRecord ->
                         // Map 3D coordinates to 2D normalized projection
-                        val (x, y) = GeoUtil.lonLatToNormalizedWebMercator(
+                        val [x, y] = GeoUtil.lonLatToNormalizedWebMercator(
                             latitude = locationRecord.lat,
                             longitude = locationRecord.lon
                         )
@@ -412,7 +412,7 @@ class MapViewModel(
 
         if (pathPoints.size == 1) {
             val point = pathPoints.firstOrNull() ?: return
-            val (x, y) = GeoUtil.lonLatToNormalizedWebMercator(point.latitude, point.longitude)
+            val [x, y] = GeoUtil.lonLatToNormalizedWebMercator(point.latitude, point.longitude)
 
             mapState.addMarker(id = "marker", x = x, y = y) {
                 Icon(
@@ -425,7 +425,7 @@ class MapViewModel(
         } else {
             // Add path data to map
             pathPoints.forEachIndexed { index, point ->
-                val (x, y) = GeoUtil.lonLatToNormalizedWebMercator(
+                val [x, y] = GeoUtil.lonLatToNormalizedWebMercator(
                     latitude = point.latitude,
                     longitude = point.longitude
                 )
@@ -457,11 +457,11 @@ class MapViewModel(
      */
     private fun getPathBoundingBox(pathPoints: List<PathPoint>): BoundingBox {
         // Get actual bounds
-        var (xLeft, yTop) = GeoUtil.lonLatToNormalizedWebMercator(
+        var [xLeft, yTop] = GeoUtil.lonLatToNormalizedWebMercator(
             latitude = pathPoints.minOf { it.latitude },
             longitude = pathPoints.minOf { it.longitude }
         )
-        var (xRight, yBottom) = GeoUtil.lonLatToNormalizedWebMercator(
+        var [xRight, yBottom] = GeoUtil.lonLatToNormalizedWebMercator(
             latitude = pathPoints.maxOf { it.latitude },
             longitude = pathPoints.maxOf { it.longitude }
         )
