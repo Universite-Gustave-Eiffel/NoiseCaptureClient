@@ -91,7 +91,7 @@ inline fun <reified T : @Serializable Any> KStoreOpfsCodec(
     logger: Logger,
     noinline migration: Migration<T> = DefaultMigration(),
     json: Json = DefaultJson,
-) = KStoreOpfsCodec<T>(
+) = KStoreOpfsCodec(
     filePath = filePath,
     json = json,
     version = version,
