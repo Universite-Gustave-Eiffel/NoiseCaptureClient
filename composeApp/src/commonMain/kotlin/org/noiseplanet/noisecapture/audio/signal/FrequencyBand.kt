@@ -59,7 +59,7 @@ data class FrequencyBand(
             bandDivision: Double,
         ): Int {
             var frequencyBandIndex = 0
-            var [fMin, fMid, fMax] = getBands(frequencyBandIndex, g, bandDivision)
+            var [fMin, _, fMax] = getBands(frequencyBandIndex, g, bandDivision)
             while (!(fMin < targetFrequency && targetFrequency < fMax)) {
                 if (targetFrequency < fMin) {
                     frequencyBandIndex -= 1

@@ -57,8 +57,6 @@ val FontFamily.Companion.NotoSansMono: FontFamily
 
 @Composable
 fun noiseCaptureTypography() = Typography().run {
-    val fontFamily: FontFamily = FontFamily.NotoSans
-
     copy(
         displayLarge = displayLarge.copy(
             fontFamily = FontFamily.NotoSansMono,
