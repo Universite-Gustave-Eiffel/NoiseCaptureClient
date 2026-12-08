@@ -17,7 +17,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,16 +66,18 @@ fun RequestPermissionModal(
 
     val viewState = state as? RequestPermissionModalViewModel.ViewState.Ready ?: return
 
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-        confirmValueChange = { sheetValue ->
-            // Only allow to close modal by pressing skip or go back button.
-            when (sheetValue) {
-                SheetValue.Expanded -> true
-                else -> false
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            confirmValueChange = { sheetValue ->
+                // Only allow to close modal by pressing skip or go back button.
+                when (sheetValue) {
+                    SheetValue.Expanded -> true
+                    else -> false
+                }
             }
-        }
-    )
+        )
 
     var displaySheet by remember { mutableStateOf(isVisible) }
 
