@@ -21,6 +21,7 @@ import org.noiseplanet.noisecapture.services.location.UserLocationProvider
 import org.noiseplanet.noisecapture.services.location.WasmJSUserLocationProvider
 import org.noiseplanet.noisecapture.services.storage.FileSystemService
 import org.noiseplanet.noisecapture.services.storage.OPFSFileSystemService
+import org.noiseplanet.noisecapture.services.storage.getStorageService
 import org.noiseplanet.noisecapture.util.getLogger
 
 val platformModule: Module = module {
@@ -62,7 +63,11 @@ val platformModule: Module = module {
     }
 
     single<MicrophoneProviderService> {
-        JSMicrophoneProviderService()
+        JSMicrophoneProviderService(
+            calibrationService = getStorageService(),
+            logger = getLogger<MicrophoneProviderService>(),
+            permissionService = get(),
+        )
     }
 
     single<HttpClient> {

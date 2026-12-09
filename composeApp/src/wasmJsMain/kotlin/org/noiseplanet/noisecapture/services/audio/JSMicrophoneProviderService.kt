@@ -1,30 +1,27 @@
 package org.noiseplanet.noisecapture.services.audio
 
 import kotlinx.browser.window
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.await
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import org.noiseplanet.noisecapture.log.Logger
+import org.noiseplanet.noisecapture.model.dao.MicrophoneCalibrationProfile
 import org.noiseplanet.noisecapture.model.dao.MicrophoneInfo
 import org.noiseplanet.noisecapture.model.dao.MicrophoneType
 import org.noiseplanet.noisecapture.permission.Permission
 import org.noiseplanet.noisecapture.permission.PermissionState
 import org.noiseplanet.noisecapture.services.permission.PermissionService
+import org.noiseplanet.noisecapture.services.storage.StorageService
 import org.w3c.dom.mediacapture.AUDIOINPUT
 import org.w3c.dom.mediacapture.MediaDeviceKind
 import org.w3c.dom.mediacapture.MediaStreamConstraints
 
 @OptIn(ExperimentalWasmJsInterop::class)
-class JSMicrophoneProviderService : MicrophoneProviderService(), KoinComponent {
-
-    // - Properties
-
-    private val permissionService: PermissionService by inject()
-
-    private val scope = CoroutineScope(Dispatchers.Default)
-
+class JSMicrophoneProviderService(
+    calibrationService: StorageService<MicrophoneCalibrationProfile>,
+    logger: Logger,
+    private val permissionService: PermissionService,
+) : MicrophoneProviderService(calibrationService, logger), KoinComponent {
 
     // - Lifecycle
 

@@ -25,6 +25,10 @@ internal actual fun platformPermissionModule(): Module = module {
     }
 
     single<UserLocationService> {
-        JsUserLocationService()
+        JsUserLocationService(
+            locationProvider = get(),
+            settingsService = get(),
+            permissionService = get(),
+        )
     }
 }
