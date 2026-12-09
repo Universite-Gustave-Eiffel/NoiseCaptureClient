@@ -30,10 +30,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.ExperimentalTime
 
 
-@OptIn(FormatStringsInDatetimeFormats::class, ExperimentalTime::class)
+@OptIn(FormatStringsInDatetimeFormats::class)
 open class DefaultRecordingService : RecordingService, KoinComponent {
 
     // - Constants
@@ -61,9 +60,6 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
     private var audioRecordingLimitJob: Job? = null
     private var timerJob: Job? = null
 
-    private val _isRecordingFlow = MutableStateFlow(value = false)
-    private val _recordingDurationFlow = MutableStateFlow(value = Duration.ZERO)
-
     // Stores the collected acoustic indicators and location data.
     @Volatile
     private var currentLeqSequenceFragment: LeqSequenceFragment? = null
@@ -75,13 +71,13 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
     // - RecordingService
 
     override val isRecording: Boolean
-        get() = _isRecordingFlow.value
+        get() = isRecordingFlow.value
 
-    override val isRecordingFlow: StateFlow<Boolean>
-        get() = _isRecordingFlow
+    final override val isRecordingFlow: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
-    override val recordingDurationFlow: StateFlow<Duration>
-        get() = _recordingDurationFlow
+    final override val recordingDurationFlow: StateFlow<Duration>
+        field = MutableStateFlow(Duration.ZERO)
 
     override var onMeasurementDone: RecordingService.OnMeasurementDoneListener? = null
 
@@ -95,7 +91,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
         createMeasurementAndSubscribe()
         // Start timer
         startTimer()
-        _isRecordingFlow.tryEmit(true)
+        isRecordingFlow.tryEmit(true)
 
         // Start recording audio to an output file, if enabled
         if (settingsService.get(SettingsKey.SettingSaveAudioWithMeasurement)) {
@@ -117,7 +113,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
             audioRecordingLimitJob = scope.launch {
                 val maxDurationInSeconds =
                     settingsService.get(SettingsKey.SettingLimitSavedAudioDurationMinutes) * 60u
-                delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds)
+                delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds.milliseconds)
                 audioRecordingService.stopRecordingToFile()
             }
 
@@ -127,7 +123,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
                 recordingLimitJob = scope.launch {
                     val maxDurationInSeconds =
                         settingsService.get(SettingsKey.SettingMaxMeasurementDuration)
-                    delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds)
+                    delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds.milliseconds)
                     endAndSave()
                 }
             }
@@ -153,7 +149,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
         recordingJob?.cancel()
         recordingJob = null
 
-        _isRecordingFlow.tryEmit(false)
+        isRecordingFlow.tryEmit(false)
 
         // Stop live location updates
         userLocationService.stopUpdatingLocation()
@@ -163,7 +159,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
 
         // Stop and reset timer
         stopTimer()
-        _recordingDurationFlow.tryEmit(Duration.ZERO)
+        recordingDurationFlow.tryEmit(Duration.ZERO)
 
         measurementService.ongoingMeasurementUuid?.let { uuid ->
             // Store any uncompleted sequence fragment and store measurement
@@ -234,7 +230,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
         timerJob = scope.launch {
             while (isActive) {
                 delay(250.milliseconds)
-                _recordingDurationFlow.tryEmit(_recordingDurationFlow.value + 250.milliseconds)
+                recordingDurationFlow.tryEmit(recordingDurationFlow.value + 250.milliseconds)
             }
         }
     }

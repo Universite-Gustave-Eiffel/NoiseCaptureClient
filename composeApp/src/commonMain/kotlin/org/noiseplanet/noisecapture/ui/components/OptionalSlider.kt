@@ -5,10 +5,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -26,10 +26,9 @@ import kotlin.math.max
 import kotlin.math.min
 
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OptionalSlider(
-    value: Float?,
+    initialValue: Float?,
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     colors: SliderColors = SliderDefaults.colors(
@@ -45,22 +44,24 @@ fun OptionalSlider(
     // - Properties
 
     val interactionSource = remember { MutableInteractionSource() }
+    val state = rememberSliderState(value = initialValue ?: 0f, trackRange = valueRange)
 
 
     // - Layout
 
     Slider(
-        value = value ?: 0f,
-        onValueChange = onValueChange,
-        valueRange = valueRange,
+        state = state,
+        onValueChange = { value ->
+            state.value = value
+            onValueChange(value)
+        },
         track = { sliderState ->
-            val value = if (value == null) null else sliderState.value
+            val value = if (initialValue == null) null else sliderState.value
             TickedSliderTrack(value, colors = colors, modifier = Modifier.height(24.dp))
         },
         thumb = { sliderState ->
-            if (value != null) {
+            if (initialValue != null) {
                 SliderDefaults.Thumb(
-                    sliderState = sliderState,
                     interactionSource = interactionSource,
                     colors = colors,
                 )

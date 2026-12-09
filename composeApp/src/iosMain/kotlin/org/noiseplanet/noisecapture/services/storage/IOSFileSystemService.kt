@@ -1,6 +1,5 @@
 package org.noiseplanet.noisecapture.services.storage
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ptr
 import kotlinx.coroutines.Dispatchers
@@ -20,10 +19,9 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.temporaryDirectory
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class, ExperimentalTime::class)
+@OptIn(ExperimentalForeignApi::class)
 open class IOSFileSystemService : FileSystemService, KoinComponent {
 
     // - Properties
@@ -99,7 +97,7 @@ open class IOSFileSystemService : FileSystemService, KoinComponent {
      *
      * @return URL to the zip file in temporary directory or null if a failure occurs during compression.
      */
-    @OptIn(ExperimentalTime::class, ExperimentalForeignApi::class)
+    @OptIn(ExperimentalForeignApi::class)
     private fun createZipInTmp(
         zipFileName: String,
         zipExtension: String = "zip",

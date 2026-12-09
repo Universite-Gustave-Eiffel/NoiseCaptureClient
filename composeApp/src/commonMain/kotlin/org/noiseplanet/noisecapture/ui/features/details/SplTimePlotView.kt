@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.line.AreaBaseline
-import io.github.koalaplot.core.line.AreaPlot2
+import io.github.koalaplot.core.line.AreaPlot
 import io.github.koalaplot.core.style.AreaStyle
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -117,7 +117,7 @@ fun SplTimePlotView(
                     verticalMinorStyle = PlotGridLineStyle.minorVertical,
                 ),
             ) {
-                AreaPlot2(
+                AreaPlot(
                     data = leqOverTime.map { (timestamp, leq) ->
                         Point(x = timestamp, y = leq)
                     },

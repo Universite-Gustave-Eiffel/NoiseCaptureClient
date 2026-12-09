@@ -228,7 +228,7 @@ class CalibrationScreenViewModel : ViewModel(), ScreenViewModel, KoinComponent {
                         )
                     )
                     liveAudioService.stopListening()
-                    cancel()
+                    this@launch.cancel()
                 }
             }
         }

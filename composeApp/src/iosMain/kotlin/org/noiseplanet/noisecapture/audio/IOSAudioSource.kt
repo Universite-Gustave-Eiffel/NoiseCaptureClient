@@ -1,6 +1,5 @@
 package org.noiseplanet.noisecapture.audio
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.get
 import kotlinx.cinterop.pointed
@@ -32,14 +31,13 @@ import platform.AVFAudio.setPreferredSampleRate
 import platform.Foundation.NSNotification
 import platform.Foundation.NSTimeInterval
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 /**
  * iOS [AudioSource] implementation using [AVAudioEngine]
  *
  * [Swift documentation](https://developer.apple.com/documentation/avfaudio/avaudioengine)
  */
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class, ExperimentalTime::class)
+@OptIn(ExperimentalForeignApi::class)
 internal class IOSAudioSource : AudioSource(), KoinComponent {
 
     // - Constants

@@ -48,7 +48,7 @@ fun CalibrationTipsView(
 ) {
     // - Properties
 
-    val tips = listOf(
+    val calibrationTips = listOf(
         CalibrationTips(
             title = Res.string.calibration_tips_environment_title,
             tips = listOf(
@@ -80,13 +80,13 @@ fun CalibrationTipsView(
                 color = Color.Noise.two.mediumLight
             )
     ) {
-        for (tipsItem in tips) {
-            ExpandableSection(title = stringResource(tipsItem.title)) {
+        for ((title, tips) in calibrationTips) {
+            ExpandableSection(title = stringResource(title)) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.padding(12.dp)
                 ) {
-                    for (tip in tipsItem.tips) {
+                    for (tip in tips) {
                         Text(
                             text = stringResource(tip),
                             style = MaterialTheme.typography.bodyMedium,

@@ -47,13 +47,6 @@ class AndroidRecordingService : RecordingService, KoinComponent {
      */
     private var wrapper: ForegroundServiceWrapper? = null
 
-    /**
-     * Will take care of delivering the recording state of the latest running wrapped service,
-     * or false if no wrapped service is currently available.
-     */
-    private val mergedIsRecordingFlow = MutableStateFlow(false)
-    private val mergedRecordingDurationFlow = MutableStateFlow(Duration.ZERO)
-
     private val scope = CoroutineScope(Dispatchers.Default)
     private var recordingStateRedirectionJob: Job? = null
 
@@ -91,12 +84,12 @@ class AndroidRecordingService : RecordingService, KoinComponent {
                     coroutineScope {
                         launch {
                             recordingService.isRecordingFlow.collect {
-                                mergedIsRecordingFlow.tryEmit(it)
+                                isRecordingFlow.tryEmit(it)
                             }
                         }
                         launch {
                             recordingService.recordingDurationFlow.collect {
-                                mergedRecordingDurationFlow.tryEmit(it)
+                                recordingDurationFlow.tryEmit(it)
                             }
                         }
                     }
@@ -110,8 +103,8 @@ class AndroidRecordingService : RecordingService, KoinComponent {
         override fun onServiceDisconnected(name: ComponentName?) {
             wrapper = null
             recordingStateRedirectionJob?.cancel()
-            mergedIsRecordingFlow.tryEmit(false)
-            mergedRecordingDurationFlow.tryEmit(Duration.ZERO)
+            isRecordingFlow.tryEmit(false)
+            recordingDurationFlow.tryEmit(Duration.ZERO)
         }
     }
 
@@ -122,13 +115,13 @@ class AndroidRecordingService : RecordingService, KoinComponent {
     // - MeasurementRecordingService
 
     override val isRecording: Boolean
-        get() = mergedIsRecordingFlow.value
+        get() = isRecordingFlow.value
 
     override val isRecordingFlow: StateFlow<Boolean>
-        get() = mergedIsRecordingFlow
+        field = MutableStateFlow(false)
 
     override val recordingDurationFlow: StateFlow<Duration>
-        get() = mergedRecordingDurationFlow
+        field = MutableStateFlow(Duration.ZERO)
 
     override var onMeasurementDone: RecordingService.OnMeasurementDoneListener? = null
 

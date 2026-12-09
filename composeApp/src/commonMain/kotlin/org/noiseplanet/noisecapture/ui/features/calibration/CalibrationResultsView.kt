@@ -2,8 +2,7 @@ package org.noiseplanet.noisecapture.ui.features.calibration
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,19 +18,21 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -47,7 +48,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -90,20 +90,16 @@ fun CalibrationResultsView(
 ) {
     // - Properties
 
-    var referenceDeviceFieldValue: String by remember { mutableStateOf("") }
-
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val interactionSource = remember { MutableInteractionSource() }
 
 
     // - Lifecycle
 
-    DisposableEffect(Unit) {
+    LaunchedEffect(focusRequester) {
         // Show keyboard right away
         focusRequester.requestFocus()
-        onDispose { }
     }
 
 
@@ -116,7 +112,6 @@ fun CalibrationResultsView(
             .padding(top = 24.dp)
             .pointerInput(Unit) {
                 detectTapGestures(onTap = {
-                    keyboardController?.hide()
                     focusManager.clearFocus()
                 })
             }
@@ -177,19 +172,12 @@ fun CalibrationResultsView(
                     modifier = Modifier.fillMaxWidth()
                 )
                 ReferenceDeviceValueField(
-                    value = referenceDeviceFieldValue,
-                    onValueChange = {
-                        // Replace commas with dots for locales that use commas as decimal separator
-                        referenceDeviceFieldValue = it.replace(",", ".")
-                        viewModel.onReferenceValueChange(referenceDeviceFieldValue.toDoubleOrNull())
+                    onValueChange = { newValue ->
+                        viewModel.onReferenceValueChange(newValue.toDoubleOrNull())
                     },
-                    interactionSource = interactionSource,
-                    keyboardActions = KeyboardActions {
-                        keyboardController?.hide()
-                        focusRequester.freeFocus()
+                    onKeyboardAction = {
+                        focusManager.clearFocus()
                     },
-                    isError = referenceDeviceFieldValue.isNotEmpty() &&
-                        referenceDeviceFieldValue.toDoubleOrNull() == null,
                     modifier = Modifier.focusRequester(focusRequester)
                         .onFocusChanged { focusState ->
                             if (focusState.isFocused) {
@@ -319,16 +307,19 @@ fun CalibrationResultsView(
  */
 @Composable
 private fun ReferenceDeviceValueField(
-    value: String,
-    isError: Boolean,
     onValueChange: (String) -> Unit,
-    interactionSource: InteractionSource,
-    keyboardActions: KeyboardActions,
+    onKeyboardAction: KeyboardActionHandler,
     modifier: Modifier = Modifier,
 ) {
+    // - Properties
+
+    val state = rememberTextFieldState()
+    val isError = state.text.isNotEmpty() && state.text.toString().toDoubleOrNull() == null
+
+    // - Layout
+
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
         textStyle = MaterialTheme.typography.displayMedium.copy(
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.End,
@@ -338,6 +329,10 @@ private fun ReferenceDeviceValueField(
                 MaterialTheme.colorScheme.onSurface
             }
         ),
+        onTextLayout = {
+            onValueChange(state.text.toString())
+        },
+        inputTransformation = OnlyDigits.then(NoCommasOnlyDots),
         // Shorten cursor height a little so that it doesn't overlaps with top label
         cursorBrush = Brush.verticalGradient(
             0.00f to Color.Transparent,
@@ -347,71 +342,70 @@ private fun ReferenceDeviceValueField(
             0.90f to Color.Transparent,
             1.00f to Color.Transparent,
         ),
-        keyboardActions = keyboardActions,
         keyboardOptions = KeyboardOptions(
             autoCorrectEnabled = false,
             keyboardType = KeyboardType.Decimal,
             imeAction = ImeAction.Done,
         ),
-        singleLine = true,
+        onKeyboardAction = onKeyboardAction,
+        lineLimits = TextFieldLineLimits.SingleLine,
         modifier = modifier,
-    ) { innerTextField ->
-        TextFieldDefaults.DecorationBox(
-            value = value,
-            innerTextField = {
-                Box(
-                    contentAlignment = Alignment.CenterEnd,
-                    // Fix alignment of inner text field so it gets closer to the top label
-                    modifier = Modifier.offset(y = (-6).dp).fillMaxWidth()
-                ) {
-                    innerTextField()
-                }
-            },
-            enabled = true,
-            singleLine = true,
-            visualTransformation = VisualTransformation.None,
-            interactionSource = interactionSource,
-            placeholder = {
-                Text(
-                    text = stringResource(Res.string.calibration_results_reference_value_placeholder),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = MaterialTheme.typography.displayMedium.lineHeight,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            prefix = {
+        decorator = TextFieldDecorator { innerTextField ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.height(64.dp).padding(top = 8.dp),
+            ) {
                 Icon(
                     painter = painterResource(Res.drawable.edit),
                     contentDescription = "Edit",
                     tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(end = 12.dp).size(24.dp)
+                    modifier = Modifier.size(24.dp)
                 )
-            },
-            suffix = {
+                if (state.text.isEmpty()) {
+                    Text(
+                        text = stringResource(Res.string.calibration_results_reference_value_placeholder),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.displayMedium.lineHeight,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Box(
+                        contentAlignment = Alignment.CenterEnd,
+                        // Fix alignment of inner text field so it gets closer to the top label
+                        modifier = Modifier.weight(1f).offset(y = (-10).dp)
+                    ) {
+                        innerTextField()
+                    }
+                }
                 Text(
                     text = "dB(A)",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.padding(start = 8.dp)
                 )
-            },
-            colors = TextFieldDefaults.colors().copy(
-                focusedContainerColor = Color.Transparent,
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedIndicatorColor = Color.Transparent,
-                errorTextColor = MaterialTheme.colorScheme.error,
-                errorContainerColor = Color.Transparent,
-                errorIndicatorColor = Color.Transparent,
-                cursorColor = MaterialTheme.colorScheme.onSurfaceVariant
-            ),
-            contentPadding = PaddingValues(0.dp)
-        )
+            }
+        }
+    )
+}
+
+private object NoCommasOnlyDots : InputTransformation {
+
+    override fun TextFieldBuffer.transformInput() {
+        for (index in 0..<length) {
+            if (charAt(index) == ',') {
+                replace(index, index + 1, ".")
+            }
+        }
+    }
+}
+
+private object OnlyDigits : InputTransformation {
+
+    override fun TextFieldBuffer.transformInput() {
+        if (asCharSequence().any { it.isLetter() || it.isWhitespace() }) revertAllChanges()
     }
 }

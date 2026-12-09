@@ -16,10 +16,10 @@ fun UIApplication.openURL(
     val url = NSURL.URLWithString(urlString)
         ?: return completion(false, "Invalid URL: $urlString")
 
-    if (!UIApplication.sharedApplication.canOpenURL(url)) {
+    if (!canOpenURL(url)) {
         return completion(false, "Cannot open URL: $urlString")
     }
-    UIApplication.sharedApplication.openURL(
+    openURL(
         url = url,
         options = emptyMap<Any?, Any>()
     ) { success ->

@@ -14,7 +14,26 @@ data class SpectrumChannelConfiguration(
 data class DigitalFilterConfiguration(
     val filterDenominator: DoubleArray,
     val filterNumerator: DoubleArray,
-)
+) {
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || this::class != other::class) return false
+
+        other as DigitalFilterConfiguration
+
+        if (!filterDenominator.contentEquals(other.filterDenominator)) return false
+        if (!filterNumerator.contentEquals(other.filterNumerator)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = filterDenominator.contentHashCode()
+        result = 31 * result + filterNumerator.contentHashCode()
+        return result
+    }
+}
 
 data class AntiAliasing(
     val a1: DoubleArray,
@@ -23,7 +42,34 @@ data class AntiAliasing(
     val b1: DoubleArray,
     val b2: DoubleArray,
     val sampleRatio: Int,
-)
+) {
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || this::class != other::class) return false
+
+        other as AntiAliasing
+
+        if (sampleRatio != other.sampleRatio) return false
+        if (!a1.contentEquals(other.a1)) return false
+        if (!a2.contentEquals(other.a2)) return false
+        if (!b0.contentEquals(other.b0)) return false
+        if (!b1.contentEquals(other.b1)) return false
+        if (!b2.contentEquals(other.b2)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = sampleRatio
+        result = 31 * result + a1.contentHashCode()
+        result = 31 * result + a2.contentHashCode()
+        result = 31 * result + b0.contentHashCode()
+        result = 31 * result + b1.contentHashCode()
+        result = 31 * result + b2.contentHashCode()
+        return result
+    }
+}
 
 data class Bandpass(
     val centerFrequency: Double,
@@ -45,7 +91,32 @@ data class Sos(
     val b0: DoubleArray,
     val b1: DoubleArray,
     val b2: DoubleArray,
-)
+) {
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || this::class != other::class) return false
+
+        other as Sos
+
+        if (!a1.contentEquals(other.a1)) return false
+        if (!a2.contentEquals(other.a2)) return false
+        if (!b0.contentEquals(other.b0)) return false
+        if (!b1.contentEquals(other.b1)) return false
+        if (!b2.contentEquals(other.b2)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = a1.contentHashCode()
+        result = 31 * result + a2.contentHashCode()
+        result = 31 * result + b0.contentHashCode()
+        result = 31 * result + b1.contentHashCode()
+        result = 31 * result + b2.contentHashCode()
+        return result
+    }
+}
 
 data class SubsamplingFilter(
     val centerFrequency: Double,

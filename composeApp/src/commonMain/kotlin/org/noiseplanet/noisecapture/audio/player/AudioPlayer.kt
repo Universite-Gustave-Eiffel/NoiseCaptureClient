@@ -69,7 +69,7 @@ abstract class AudioPlayer(
     /**
      * Initialises internal audio player asynchronously and loads in audio file.
      *
-     * @throws FileNotFoundException Thrown if an error occurs during setup.
+     * @throws kotlinx.io.files.FileNotFoundException Thrown if an error occurs during setup.
      * @throws IllegalStateException Thrown if an error occurs during setup.
      */
     abstract suspend fun prepare()

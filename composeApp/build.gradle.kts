@@ -1,6 +1,5 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type
 import org.gradle.internal.extensions.core.extra
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 buildscript {
@@ -23,9 +22,7 @@ plugins {
 buildkonfig {
     val appVersionName = rootProject.extra.get("versionName") as String
     val appVersionCode = rootProject.extra.get("versionCode") as String
-    val appPackageName: String by project
-
-    packageName = appPackageName
+    packageName = project.property("appPackageName") as String
 
     defaultConfigs {
         buildConfigField(Type.STRING, name = "versionName", value = appVersionName, const = true)
@@ -34,7 +31,6 @@ buildkonfig {
 }
 
 kotlin {
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
         binaries.executable()
@@ -42,7 +38,11 @@ kotlin {
 
     android {
         namespace = "org.noiseplanet.noisecapture.library"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
@@ -135,7 +135,7 @@ kotlin {
 
         wasmJsMain.dependencies {
             implementation(libs.kstore.storage)
-            implementation(npm("@zip.js/zip.js", libs.versions.zipjs.get()))
+            npm("@zip.js/zip.js", libs.versions.zipjs.get())
         }
 
         commonTest {

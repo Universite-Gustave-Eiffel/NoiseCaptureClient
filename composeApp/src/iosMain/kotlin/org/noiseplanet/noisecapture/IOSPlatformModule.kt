@@ -2,7 +2,6 @@ package org.noiseplanet.noisecapture
 
 import IOSPlatform
 import Platform
-import com.russhwolf.settings.ExperimentalSettingsImplementation
 import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
@@ -28,7 +27,6 @@ import platform.Foundation.NSUserDefaults
 /**
  * Registers koin components specific to this platform
  */
-@OptIn(ExperimentalSettingsImplementation::class)
 val platformModule: Module = module {
 
     single<Platform> {
