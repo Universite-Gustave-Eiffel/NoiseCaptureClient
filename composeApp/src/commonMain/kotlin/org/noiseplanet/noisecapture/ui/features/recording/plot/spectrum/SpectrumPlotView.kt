@@ -54,14 +54,14 @@ fun SpectrumPlotView(
 
     // How wide is each frequency band bar relative to the width of the plot width
     val rawSplBarWidths by derivedStateOf {
-        splData.mapValues { [_, spl] ->
+        splData.mapValues { (_, spl) ->
             (spl.raw / xAxisMax).toFloat()
         }.values.reversed()
     }
 
     // Offset of each weighted spl value per frequency band (-1 is left aligned, 1 is right aligned)
     val weightedSplBoxOffsets by derivedStateOf {
-        splData.mapValues { [_, spl] ->
+        splData.mapValues { (_, spl) ->
             ((max(spl.weighted, spl.raw) / xAxisMax)).toFloat()
         }.values.reversed()
     }
@@ -72,7 +72,7 @@ fun SpectrumPlotView(
             *NoiseLevelColorRamp.clamped(
                 dbMin = SpectrumPlotViewModel.DBA_MIN,
                 dbMax = SpectrumPlotViewModel.DBA_MAX,
-            ).map { [rampIndex, color] ->
+            ).map { (rampIndex, color) ->
                 Pair(rampIndex.toFloat(), color.copy(alpha = 1f))
             }.toTypedArray()
         )

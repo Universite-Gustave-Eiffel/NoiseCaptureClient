@@ -7,7 +7,7 @@ import org.noiseplanet.noisecapture.ui.components.map.MapViewModel
 
 val communityMapModule = module {
 
-    viewModel { [windowSizeClass: WindowSizeClass] ->
+    viewModel { (windowSizeClass: WindowSizeClass) ->
         MapViewModel(windowSizeClass)
     }
 }

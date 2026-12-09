@@ -36,7 +36,7 @@ class JSAudioPlayer(filePath: String) : AudioPlayer(filePath), KoinComponent {
 
     override suspend fun prepare() {
         // Get audio file from path and create a blob url from it.
-        val [fileHandle, _] = checkNotNull(OPFSHelper.getFileHandle(filePath)) {
+        val (fileHandle, _) = checkNotNull(OPFSHelper.getFileHandle(filePath)) {
             "Audio player could not find file $filePath"
         }
         val file: File = fileHandle.getFile().await()

@@ -256,7 +256,7 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
         val allMeasurementLaeq: Map<Long, Double> = leqSequence
             .fold(mapOf<Long, Double>()) { accumulator, sequence ->
                 accumulator + sequence.let { it.timestamp.zip(it.laeq) }
-            }.filter { [_, laeq] ->
+            }.filter { (_, laeq) ->
                 laeq.isInVuMeterRange()
             }
         // Get a list of all sorted LAEq values
@@ -287,12 +287,12 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
         val averageLeqPerFrequencyBand: Map<Int, Double> = leqSequence
             .map { it.leqsPerThirdOctaveBand }
             .fold(mutableMapOf<Int, List<Double>>()) { accumulator, element ->
-                element.forEach { [key, values] ->
+                element.forEach { (key, values) ->
                     accumulator[key] = accumulator[key].orEmpty() + values
                 }
                 accumulator
             }
-            .mapValues { [_, leqs] ->
+            .mapValues { (_, leqs) ->
                 val leqsInRange = leqs.filter { it > 0.0 }
 
                 if (leqsInRange.isNotEmpty()) {
@@ -461,7 +461,7 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
         val downsampledMap = mutableMapOf<Long, MutableList<Double>>()
 
         // Group the entries into the calculated intervals
-        for ([timestamp, level] in sortedEntries) {
+        for ((timestamp, level) in sortedEntries) {
             val intervalIndex = ((timestamp - minTime) / interval).toInt()
             val intervalKey = minTime + intervalIndex * interval
             downsampledMap.getOrPut(intervalKey) { mutableListOf() }.add(level)
@@ -473,7 +473,7 @@ class DefaultMeasurementService : MeasurementService, KoinComponent {
         }
 
         // Calculate the average for each interval
-        return downsampledMap.mapValues { [_, levels] ->
+        return downsampledMap.mapValues { (_, levels) ->
             levels.dbAverage()
         }
     }

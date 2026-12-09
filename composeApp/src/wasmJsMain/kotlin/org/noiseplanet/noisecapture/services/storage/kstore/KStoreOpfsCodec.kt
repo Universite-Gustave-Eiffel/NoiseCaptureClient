@@ -73,7 +73,7 @@ class KStoreOpfsCodec<T : @Serializable Any>(
             OPFSHelper.write(versionFilePath, versionData.encodeToByteArray())
         } ?: run {
             // Get file and directory handles if they exist
-            val [fileHandle, directoryHandle] = OPFSHelper.getFileHandle(filePath) ?: return
+            val (fileHandle, directoryHandle) = OPFSHelper.getFileHandle(filePath) ?: return
             // If value is null, delete the file
             directoryHandle.removeEntry(fileHandle.name).await()
         }

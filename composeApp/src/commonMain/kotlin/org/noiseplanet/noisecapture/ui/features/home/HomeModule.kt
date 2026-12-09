@@ -14,7 +14,7 @@ val homeModule = module {
         LastMeasurementsViewModel()
     }
 
-    viewModel { [measurementId: String] ->
+    viewModel { (measurementId: String) ->
         HomeRecentMeasurementViewModel(measurementId)
     }
 
@@ -25,7 +25,7 @@ val homeModule = module {
         )
     }
 
-    viewModel { [windowSizeClass: WindowSizeClass] ->
+    viewModel { (windowSizeClass: WindowSizeClass) ->
         MapViewModel(
             windowSizeClass = windowSizeClass,
             MapViewModelParameters(

@@ -119,7 +119,7 @@ object OPFSHelper : KoinComponent {
     suspend fun read(filePath: String): ByteArray? {
         // Get file and directory handles
         logger.debug("READ $filePath")
-        val [fileHandle, _] = getFileHandle(filePath) ?: return null
+        val (fileHandle, _) = getFileHandle(filePath) ?: return null
         val file = fileHandle.getFile().await()
 
         // Create file reader
@@ -149,7 +149,7 @@ object OPFSHelper : KoinComponent {
      */
     suspend fun write(filePath: String, data: ByteArray) {
         // Get file handle, create it if not found
-        val [fileHandle, _] = getFileHandle(filePath, createIfNotFound = true) ?: return
+        val (fileHandle, _) = getFileHandle(filePath, createIfNotFound = true) ?: return
         // Get writer handle
         val stream: FileSystemWritableFileStream = fileHandle.createWritable().await()
         // Write data to file

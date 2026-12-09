@@ -72,7 +72,7 @@ class RequestPermissionModalViewModel(
             _isVisibleFlow.tryEmit(promptAndState != null)
         }
         .filterNotNull()
-        .map { [prompt, state] ->
+        .map { (prompt, state) ->
             ViewState.Ready(
                 permission = prompt.permission,
                 isRequired = prompt.isRequired,

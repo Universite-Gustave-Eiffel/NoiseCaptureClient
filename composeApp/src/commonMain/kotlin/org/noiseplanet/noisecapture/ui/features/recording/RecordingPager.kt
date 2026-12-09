@@ -97,7 +97,7 @@ fun RecordingPager(
             selectedTabIndex = pagerState.currentPage,
             containerColor = MaterialTheme.colorScheme.surface
         ) {
-            tabs.toList().forEachIndexed { index, [tabId, label] ->
+            tabs.toList().forEachIndexed { index, (tabId, label) ->
                 Tab(
                     text = {
                         BadgedBox(

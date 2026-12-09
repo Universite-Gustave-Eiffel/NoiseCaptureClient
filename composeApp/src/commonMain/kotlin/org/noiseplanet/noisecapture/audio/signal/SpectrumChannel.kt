@@ -58,7 +58,7 @@ class SpectrumChannel {
                 iirFilters.add(HashMap())
             }
             // fill cascaded filter instances
-            for ([i, biquad] in configuration.bandpass.withIndex()) {
+            configuration.bandpass.forEachIndexed { i, biquad ->
                 bandFilterSize += 1
                 nominalFrequencies.add(biquad.nominalFrequency.toInt())
                 val refFilter: Sos = when {

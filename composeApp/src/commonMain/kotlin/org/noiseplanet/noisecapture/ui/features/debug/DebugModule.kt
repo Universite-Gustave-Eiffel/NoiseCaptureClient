@@ -7,7 +7,7 @@ import org.noiseplanet.noisecapture.ui.components.map.MapViewModel
 
 val debugModule = module {
 
-    viewModel { [windowsSizeClass: WindowSizeClass] ->
+    viewModel { (windowsSizeClass: WindowSizeClass) ->
         MapViewModel(windowsSizeClass)
     }
 }

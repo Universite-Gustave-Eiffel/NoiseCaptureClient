@@ -32,7 +32,7 @@ val recordingModule = module {
         RecordingControlsViewModel()
     }
 
-    viewModel { [windowSizeClass: WindowSizeClass] ->
+    viewModel { (windowSizeClass: WindowSizeClass) ->
         MapViewModel(
             windowSizeClass,
             parameters = MapViewModelParameters(

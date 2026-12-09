@@ -81,7 +81,7 @@ val platformModule: Module = module {
         AndroidMicrophoneProviderService()
     }
 
-    factory<AudioPlayer> { [filePath: String] ->
+    factory<AudioPlayer> { (filePath: String) ->
         AndroidAudioPlayer(filePath)
     }
 }

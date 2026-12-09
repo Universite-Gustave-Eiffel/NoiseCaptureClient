@@ -90,7 +90,7 @@ fun SettingsScreen(
                         focusManager.clearFocus()
                     }
             ) {
-                viewModel.settingsItems.forEach { [sectionTitle, sectionItems] ->
+                viewModel.settingsItems.forEach { (sectionTitle, sectionItems) ->
                     stickyHeader {
                         ListSectionHeader(
                             title = sectionTitle,

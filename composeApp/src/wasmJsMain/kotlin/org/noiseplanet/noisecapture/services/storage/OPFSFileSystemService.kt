@@ -27,14 +27,14 @@ class OPFSFileSystemService : FileSystemService {
     }
 
     override suspend fun size(fileUri: String): Long? {
-        val [fileHandle, _] = OPFSHelper.getFileHandle(fileUri) ?: return null
+        val (fileHandle, _) = OPFSHelper.getFileHandle(fileUri) ?: return null
         val file: File = fileHandle.getFile().await()
 
         return file.size.toInt().toLong()
     }
 
     override suspend fun delete(fileUri: String) {
-        val [fileHandle, directoryHandle] = OPFSHelper.getFileHandle(fileUri) ?: return
+        val (fileHandle, directoryHandle) = OPFSHelper.getFileHandle(fileUri) ?: return
         directoryHandle.removeEntry(fileHandle.name).await()
     }
 
@@ -45,7 +45,7 @@ class OPFSFileSystemService : FileSystemService {
 
     override suspend fun download(fileUri: String) {
         // Get file blob
-        val [fileHandle, _] = OPFSHelper.getFileHandle(fileUri) ?: return
+        val (fileHandle, _) = OPFSHelper.getFileHandle(fileUri) ?: return
         val file: File = fileHandle.getFile().await()
 
         // Download it
@@ -61,7 +61,7 @@ class OPFSFileSystemService : FileSystemService {
 
         // Add each file to the zip archive
         fileUris.forEach { fileUri ->
-            val [fileHandle, _] = OPFSHelper.getFileHandle(fileUri) ?: return
+            val (fileHandle, _) = OPFSHelper.getFileHandle(fileUri) ?: return
             val file = fileHandle.getFile().await()
             val reader = ZipJs.BlobReader(file)
             zipWriter.add(fileUri, reader).await()
@@ -83,7 +83,7 @@ class OPFSFileSystemService : FileSystemService {
      */
     suspend fun store(key: String, blob: Blob) {
         // Get file handle and create a writable stream
-        val [fileHandle, _] = OPFSHelper.getFileHandle(key, createIfNotFound = true) ?: return
+        val (fileHandle, _) = OPFSHelper.getFileHandle(key, createIfNotFound = true) ?: return
         val stream: FileSystemWritableFileStream = fileHandle.createWritable().await()
         // Store raw data
         stream.write(blob).await()

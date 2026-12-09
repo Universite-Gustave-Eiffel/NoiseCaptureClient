@@ -37,7 +37,7 @@ data class FrequencyBand(
             val firstBandIndex = getBandIndexByFrequency(firstFrequencyBand, g, bandDivision)
             val lastBandIndex = getBandIndexByFrequency(lastFrequencyBand, g, bandDivision)
             return Array(lastBandIndex - firstBandIndex) { bandIndex ->
-                val [fMin, fMid, fMax] = getBands(bandIndex + firstBandIndex, g, bandDivision)
+                val (fMin, fMid, fMax) = getBands(bandIndex + firstBandIndex, g, bandDivision)
                 FrequencyBand(fMin, fMid, fMax, 0.0)
             }
         }
@@ -59,7 +59,7 @@ data class FrequencyBand(
             bandDivision: Double,
         ): Int {
             var frequencyBandIndex = 0
-            var [fMin, _, fMax] = getBands(frequencyBandIndex, g, bandDivision)
+            var (fMin, fMid, fMax) = getBands(frequencyBandIndex, g, bandDivision)
             while (!(fMin < targetFrequency && targetFrequency < fMax)) {
                 if (targetFrequency < fMin) {
                     frequencyBandIndex -= 1

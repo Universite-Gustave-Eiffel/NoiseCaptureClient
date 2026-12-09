@@ -11,15 +11,15 @@ import org.noiseplanet.noisecapture.ui.features.details.manage.ManageMeasurement
 
 val detailsModule = module {
 
-    viewModel { [measurement: Measurement] ->
+    viewModel { (measurement: Measurement) ->
         AudioPlayerViewModel(measurement)
     }
 
-    viewModel { [measurementId: String] ->
+    viewModel { (measurementId: String) ->
         ManageMeasurementViewModel(measurementId)
     }
 
-    viewModel { [windowsSizeClass: WindowSizeClass, measurementId: String] ->
+    viewModel { (windowsSizeClass: WindowSizeClass, measurementId: String) ->
         MapViewModel(
             windowsSizeClass,
             MapViewModelParameters(

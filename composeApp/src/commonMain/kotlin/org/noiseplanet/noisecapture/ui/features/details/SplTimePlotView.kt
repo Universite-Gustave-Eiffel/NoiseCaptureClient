@@ -50,7 +50,7 @@ fun SplTimePlotView(
     val endTimestamp: Long = leqOverTime.keys.max()
 
     val colorRamp = NoiseLevelColorRamp.clamped(reversed = true)
-        .map { [spl, color] -> Pair(spl.toFloat(), color) }
+        .map { (spl, color) -> Pair(spl.toFloat(), color) }
         .reversed()
     val gradientBrush = Brush.verticalGradient(*colorRamp.toTypedArray())
 
@@ -118,7 +118,7 @@ fun SplTimePlotView(
                 ),
             ) {
                 AreaPlot2(
-                    data = leqOverTime.map { [timestamp, leq] ->
+                    data = leqOverTime.map { (timestamp, leq) ->
                         Point(x = timestamp, y = leq)
                     },
                     lineStyle = LineStyle(
