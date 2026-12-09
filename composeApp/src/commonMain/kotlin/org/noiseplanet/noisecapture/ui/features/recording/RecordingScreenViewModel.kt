@@ -40,7 +40,8 @@ class RecordingScreenViewModel : ViewModel(), ScreenViewModel, KoinComponent {
     var shouldOpenDetailsOnceDone: Boolean = true
 
     val isLocationAvailable = locationService.isLocationAvailable
-    val questionnaireId: String = campaignService.getCurrentCampaign()?.questionnaireId
+    val questionnaireId: String = campaignService
+        .getCurrentCampaign(activeOnly = true)?.questionnaireId
         ?: QuestionnaireService.DEFAULT_QUESTIONNAIRE_ID
 
 

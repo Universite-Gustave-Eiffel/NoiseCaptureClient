@@ -4,10 +4,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import org.noiseplanet.noisecapture.permission.Permission
 import org.noiseplanet.noisecapture.permission.PermissionState
+import org.noiseplanet.noisecapture.services.permission.PermissionService
+import org.noiseplanet.noisecapture.services.settings.UserSettingsService
 import org.noiseplanet.noisecapture.util.stateInWhileSubscribed
 
 
-class JsUserLocationService : DefaultUserLocationService() {
+class JsUserLocationService(
+    locationProvider: UserLocationProvider,
+    settingsService: UserSettingsService,
+    permissionService: PermissionService,
+) : DefaultUserLocationService(locationProvider, settingsService, permissionService) {
 
     // - Properties
 

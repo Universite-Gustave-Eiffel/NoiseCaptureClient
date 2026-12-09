@@ -13,9 +13,13 @@ interface CampaignService {
     /**
      * Returns the campaign user is currently enrolled in, if any.
      *
+     * @param activeOnly If true, only returns the current campaign if it has already started.
+     *                   If false and user is enrolled in a campaign starting at a future date,
+     *                   it will still be returned by this call. Expired campaigns are either way
+     *                   discarded and this function returns null.
      * @return Current measurement campaign, null if not enrolled in any campaign.
      */
-    fun getCurrentCampaign(): Campaign?
+    fun getCurrentCampaign(activeOnly: Boolean = false): Campaign?
 
     /**
      * Unenrolls from the current campaign, if any.

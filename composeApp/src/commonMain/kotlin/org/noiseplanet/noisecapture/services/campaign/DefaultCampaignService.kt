@@ -8,7 +8,6 @@ import org.noiseplanet.noisecapture.services.settings.SettingsKey
 import org.noiseplanet.noisecapture.services.settings.UserSettingsService
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Instant
 
 /**
  * Default campaign service storing campaign in
@@ -20,12 +19,15 @@ class DefaultCampaignService(
 
     // - CampaignService
 
-    override fun getCurrentCampaign(): Campaign? {
+    override fun getCurrentCampaign(activeOnly: Boolean): Campaign? {
         val storedCampaign = userSettingsService.get(SettingsKey.CurrentCampaign) ?: return null
 
-        if (isCampaignExpired(storedCampaign)) {
+        if (storedCampaign.isExpired(clock)) {
             // Stored campaign has expired, clear and return null
             userSettingsService.set(SettingsKey.CurrentCampaign, null)
+            return null
+        }
+        if (activeOnly && !storedCampaign.hasStarted(clock)) {
             return null
         }
         return storedCampaign
@@ -48,17 +50,9 @@ class DefaultCampaignService(
     }
 
     override fun enroll(campaign: Campaign) {
-        if (isCampaignExpired(campaign)) {
+        if (campaign.isExpired(clock)) {
             throw CampaignService.CampaignOverException(campaign)
         }
         userSettingsService.set(SettingsKey.CurrentCampaign, campaign)
-    }
-
-
-    // - Private functions
-
-    private fun isCampaignExpired(campaign: Campaign): Boolean {
-        val endTimestamp = campaign.endTimestamp ?: return false
-        return clock.now() >= Instant.fromEpochMilliseconds(endTimestamp)
     }
 }
