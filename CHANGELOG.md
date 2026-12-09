@@ -11,6 +11,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Measurement campaigns (#335)
 
+### Changed
+
+- Update dependencies to latest stable versions (#348)
+
 ### Fixed
 
 - Decoding corrupted HTTP cache elements would cause the app to crash endlessly (#336)
