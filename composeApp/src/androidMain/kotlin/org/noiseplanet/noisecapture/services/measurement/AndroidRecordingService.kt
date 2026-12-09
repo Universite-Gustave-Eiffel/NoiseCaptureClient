@@ -121,10 +121,10 @@ class AndroidRecordingService : RecordingService, KoinComponent {
         get() = isRecordingFlow.value
 
     override val isRecordingFlow: StateFlow<Boolean>
-        field = MutableStateFlow(value = false)
+        field = MutableStateFlow(false)
 
     override val recordingDurationFlow: StateFlow<Duration>
-        field = MutableStateFlow(value = Duration.ZERO)
+        field = MutableStateFlow(Duration.ZERO)
 
     override var onMeasurementDone: RecordingService.OnMeasurementDoneListener? = null
 

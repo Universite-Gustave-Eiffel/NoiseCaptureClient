@@ -7,11 +7,8 @@ import ovh.plrapps.mapcompose.utils.lerp
 import kotlin.math.floor
 import kotlin.random.Random
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalTime::class, ExperimentalUuidApi::class)
 class MockMeasurementBuilder(
     private val measurementService: MeasurementService,
 ) {
@@ -27,7 +24,7 @@ class MockMeasurementBuilder(
     suspend fun make(
         leqSequenceLength: Int,
         locationSequenceLength: Int,
-    ): String? {
+    ): String {
         val uuid = "debug_" + Uuid.random().toString()
         val startTime = Clock.System.now().toEpochMilliseconds()
         var currentTime = startTime

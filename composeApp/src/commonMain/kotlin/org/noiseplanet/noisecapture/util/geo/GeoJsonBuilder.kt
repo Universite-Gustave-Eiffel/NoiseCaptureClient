@@ -71,9 +71,8 @@ object GeoJsonBuilder {
         val laeqsForFeature = mutableListOf<Double>() // Holds the LAEqs of the current feature
         var locationsCursor = 0 // Current index in the locations list
 
-        for (i in 0 until laeqs.size) {
+        for (currLaeq in laeqs) {
             // Get timestamps of previous point and current point
-            val currLaeq = laeqs[i]
             val currLoc = coords[locationsCursor]
             val nextLoc = coords.getOrNull(locationsCursor + 1)
 

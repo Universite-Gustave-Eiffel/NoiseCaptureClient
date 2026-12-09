@@ -71,10 +71,10 @@ open class DefaultRecordingService(
         get() = isRecordingFlow.value
 
     final override val isRecordingFlow: StateFlow<Boolean>
-        field = MutableStateFlow(value = false)
+        field = MutableStateFlow(false)
 
     final override val recordingDurationFlow: StateFlow<Duration>
-        field = MutableStateFlow(value = Duration.ZERO)
+        field = MutableStateFlow(Duration.ZERO)
 
     override var onMeasurementDone: RecordingService.OnMeasurementDoneListener? = null
 

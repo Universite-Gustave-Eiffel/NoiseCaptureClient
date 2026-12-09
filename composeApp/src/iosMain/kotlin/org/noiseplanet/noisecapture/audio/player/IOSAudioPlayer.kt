@@ -1,6 +1,5 @@
 package org.noiseplanet.noisecapture.audio.player
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ptr
 import org.koin.core.component.KoinComponent
@@ -24,7 +23,7 @@ import kotlin.time.toDuration
 /**
  * iOS implementation of the [AudioPlayer] interface.
  */
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+@OptIn(ExperimentalForeignApi::class)
 class IOSAudioPlayer(filePath: String) : AudioPlayer(filePath), KoinComponent {
 
     // - Properties

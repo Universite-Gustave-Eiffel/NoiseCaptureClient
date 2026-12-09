@@ -20,12 +20,11 @@ import platform.CoreLocation.kCLLocationAccuracyBestForNavigation
 import platform.Foundation.NSError
 import platform.darwin.NSObject
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 /**
  * IOS implementation of location provider
  */
-@OptIn(ExperimentalForeignApi::class, ExperimentalTime::class)
+@OptIn(ExperimentalForeignApi::class)
 class IOSUserLocationProvider : UserLocationProvider, KoinComponent {
 
     // - Constants

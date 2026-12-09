@@ -37,8 +37,8 @@ fun CalibrationDurationSelectView(
 ) {
     // - Properties
 
-    val minCalibrationDuration: Int = 5
-    val maxCalibrationDuration: Int = 30
+    val minCalibrationDuration = 5
+    val maxCalibrationDuration = 30
 
     var selectedDurationSeconds: Int by remember { mutableStateOf(initialValue) }
     val isMinusButtonEnabled: Boolean by derivedStateOf {

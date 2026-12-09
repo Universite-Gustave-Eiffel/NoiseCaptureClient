@@ -13,8 +13,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -156,10 +158,16 @@ private fun RowScope.AudioPlayerSlider(
 
     val lifecycleOwner = LocalLifecycleOwner.current
     val playerCurrentPosition by viewModel.currentPosition.collectAsStateWithLifecycle()
-    var seekPosition: Float? by remember { mutableStateOf(null) }
+    val sliderState = rememberSliderState(value = 0f)
 
 
     // - Lifecycle
+
+    LaunchedEffect(playerCurrentPosition, viewModel.duration) {
+        if (!sliderState.isDragging) {
+            sliderState.value = (playerCurrentPosition / viewModel.duration).toFloat()
+        }
+    }
 
     DisposableEffect(lifecycleOwner) {
         // When view is destroyed, free up loaded audio
@@ -172,22 +180,17 @@ private fun RowScope.AudioPlayerSlider(
     // - Layout
 
     Slider(
-        // If user is moving the play position, don't change the slider value
-        // until they're done.
-        value = seekPosition ?: (playerCurrentPosition / viewModel.duration).toFloat(),
+        state = sliderState,
         // When starting seeking, update seek position but don't change the play head
         // position until user releases the cursor.
         onValueChange = { position ->
-            seekPosition = position
+            sliderState.value = position
         },
         // When seeking ends, update play head position and resume to following
         // position updates from audio player.
         onValueChangeFinished = {
-            seekPosition?.let {
-                val newPosition = viewModel.duration * it.toDouble()
-                viewModel.seek(newPosition)
-            }
-            seekPosition = null
+            val newPosition = viewModel.duration * sliderState.value.toDouble()
+            viewModel.seek(newPosition)
         },
         colors = SliderDefaults.colors(
             thumbColor = Color.Noise.two.dark,

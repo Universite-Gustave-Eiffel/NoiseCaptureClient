@@ -1,6 +1,5 @@
 package org.noiseplanet.noisecapture.services.audio
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ptr
 import kotlinx.io.files.SystemFileSystem
@@ -29,7 +28,7 @@ import platform.Foundation.NSURL
 /**
  * iOS implementation of [AudioRecordingService] using [AVAudioRecorder].
  */
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+@OptIn(ExperimentalForeignApi::class)
 class IOSAudioRecordingService : AudioRecordingService, KoinComponent {
 
     // - Constants

@@ -7,6 +7,7 @@ import org.noiseplanet.noisecapture.model.dao.Campaign
 import org.noiseplanet.noisecapture.services.settings.SettingsKey
 import org.noiseplanet.noisecapture.services.settings.UserSettingsService
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 /**
@@ -36,7 +37,7 @@ class DefaultCampaignService(
 
     override suspend fun getFromInviteCode(code: String): Campaign? {
         // TODO: Fetch campaign remotely
-        delay(500L)
+        delay(500L.milliseconds)
         val data = Res.readBytes("files/test_campaign.json").decodeToString()
         val campaign = Json.decodeFromString<Campaign>(data)
 

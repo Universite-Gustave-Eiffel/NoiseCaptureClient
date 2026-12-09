@@ -46,7 +46,6 @@ import noisecapture.composeapp.generated.resources.calibration_start_button_titl
 import noisecapture.composeapp.generated.resources.mic
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.core.annotation.KoinExperimentalAPI
 import org.noiseplanet.noisecapture.model.dao.MicrophoneCalibrationProfile
 import org.noiseplanet.noisecapture.model.enums.CalibrationFrequencyBand
 import org.noiseplanet.noisecapture.ui.components.ButtonContent
@@ -61,7 +60,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 
-@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun CalibrationConfigView(
     viewModel: CalibrationScreenViewModel,

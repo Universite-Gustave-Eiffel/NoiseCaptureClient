@@ -28,7 +28,7 @@ fun SliderQuestion(
         QuestionHeader(question)
 
         OptionalSlider(
-            value = answer?.value,
+            initialValue = answer?.value,
             onValueChange = { onAnswerChange(QuestionAnswer.Slider(question.id, it)) },
             enabled = enabled,
             modifier = Modifier.alpha(if (enabled) 1.0f else 0.5f),

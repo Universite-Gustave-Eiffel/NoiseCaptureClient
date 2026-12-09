@@ -28,7 +28,7 @@ class IOSMicrophoneProviderService(
 
     // - Properties
 
-    private val audioSession = AVAudioSession.Companion.sharedInstance()
+    private val audioSession = AVAudioSession.sharedInstance()
     private val inputsChangeListener = NSNotificationListener(
         notificationName = AVAudioSessionRouteChangeNotification,
         `object` = audioSession,
@@ -48,7 +48,7 @@ class IOSMicrophoneProviderService(
 
     override suspend fun getCurrentlyAvailableInputs(): List<MicrophoneInfo> {
         return audioSession.availableInputs
-            ?.mapNotNull { it as? AVAudioSessionPortDescription }
+            ?.filterIsInstance<AVAudioSessionPortDescription>()
             ?.map { it.toMicrophoneInfo() }
             ?.filterNot { it.type == MicrophoneType.UNKNOWN }
             .orEmpty()

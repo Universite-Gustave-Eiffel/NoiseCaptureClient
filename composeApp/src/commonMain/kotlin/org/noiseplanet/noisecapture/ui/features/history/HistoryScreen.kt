@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import noisecapture.composeapp.generated.resources.Res
 import noisecapture.composeapp.generated.resources.history_empty_state_hint
 import org.jetbrains.compose.resources.stringResource
@@ -31,9 +30,8 @@ import org.koin.compose.module.rememberKoinModules
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.noiseplanet.noisecapture.ui.navigation.router.HistoryRouter
 import org.noiseplanet.noisecapture.util.AdaptiveUtil
-import kotlin.time.ExperimentalTime
 
-@OptIn(FormatStringsInDatetimeFormats::class, KoinExperimentalAPI::class, ExperimentalTime::class)
+@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun HistoryScreen(
     viewModel: HistoryScreenViewModel,
