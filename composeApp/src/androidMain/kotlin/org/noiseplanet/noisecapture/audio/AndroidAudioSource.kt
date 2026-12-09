@@ -9,14 +9,17 @@ import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import org.noiseplanet.noisecapture.log.Logger
+import org.noiseplanet.noisecapture.services.audio.MicrophoneProviderService
 import org.noiseplanet.noisecapture.util.getInputDevice
 import kotlin.math.max
 import kotlin.time.Clock
@@ -26,7 +29,12 @@ import kotlin.time.Clock
  */
 @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
 @SuppressLint("MissingPermission")
-internal class AndroidAudioSource : AudioSource(), KoinComponent {
+internal class AndroidAudioSource(
+    context: Context,
+    microphoneProvider: MicrophoneProviderService,
+    logger: Logger,
+    scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) : AudioSource(microphoneProvider, logger, scope) {
 
     // - Constants
 
@@ -43,7 +51,6 @@ internal class AndroidAudioSource : AudioSource(), KoinComponent {
 
     // - Properties
 
-    private val context: Context = get()
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var audioRecord: AudioRecord? = null
 

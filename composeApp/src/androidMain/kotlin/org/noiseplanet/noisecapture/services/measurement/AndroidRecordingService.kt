@@ -23,6 +23,7 @@ import noisecapture.composeapp.generated.resources.Res
 import noisecapture.composeapp.generated.resources.ongoing_measurement_notification_body
 import noisecapture.composeapp.generated.resources.ongoing_measurement_notification_title
 import org.jetbrains.compose.resources.getString
+import org.koin.android.ext.android.get
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.noiseplanet.noisecapture.permission.Permission
@@ -30,6 +31,7 @@ import org.noiseplanet.noisecapture.permission.PermissionState
 import org.noiseplanet.noisecapture.permission.reduce
 import org.noiseplanet.noisecapture.services.permission.PermissionService
 import org.noiseplanet.noisecapture.util.NotificationProvider
+import org.noiseplanet.noisecapture.util.getLogger
 import kotlin.time.Duration
 
 
@@ -47,7 +49,7 @@ class AndroidRecordingService : RecordingService, KoinComponent {
      */
     private var wrapper: ForegroundServiceWrapper? = null
 
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var recordingStateRedirectionJob: Job? = null
 
     /**
@@ -79,6 +81,7 @@ class AndroidRecordingService : RecordingService, KoinComponent {
                     }
                 }
 
+            // Redirect updates from inner foreground service to outer subscribers
             recordingStateRedirectionJob = scope.launch {
                 wrapper?.innerService?.let { recordingService ->
                     coroutineScope {
@@ -213,7 +216,14 @@ internal abstract class ForegroundServiceWrapper : KoinComponent, Service() {
     private val notificationProvider: NotificationProvider by inject()
 
     // Build inner service instance
-    val innerService = DefaultRecordingService()
+    val innerService = DefaultRecordingService(
+        measurementService = get(),
+        userLocationService = get(),
+        liveAudioService = get(),
+        audioRecordingService = get(),
+        settingsService = get(),
+        logger = getLogger()
+    )
 
 
     // - Service

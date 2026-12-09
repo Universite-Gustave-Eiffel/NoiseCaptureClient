@@ -1,14 +1,13 @@
 package org.noiseplanet.noisecapture.services.permission
 
 import kotlinx.coroutines.flow.StateFlow
-import org.koin.core.component.KoinComponent
 import org.noiseplanet.noisecapture.permission.Permission
 import org.noiseplanet.noisecapture.permission.PermissionState
 
 /**
  * Manage the app permission states. Check current states and request permissions if needed.
  */
-interface PermissionService : KoinComponent {
+interface PermissionService {
 
     /**
      * Returns a flow instance to subscribe to the given permission state updates

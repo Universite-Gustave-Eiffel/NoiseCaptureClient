@@ -13,8 +13,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import org.noiseplanet.noisecapture.audio.AcousticIndicatorsProcessing
 import org.noiseplanet.noisecapture.audio.AudioSamples
 import org.noiseplanet.noisecapture.audio.AudioSource
@@ -29,7 +27,6 @@ import org.noiseplanet.noisecapture.permission.PermissionState
 import org.noiseplanet.noisecapture.services.permission.PermissionService
 import org.noiseplanet.noisecapture.services.settings.SettingsKey
 import org.noiseplanet.noisecapture.services.settings.UserSettingsService
-import org.noiseplanet.noisecapture.util.injectLogger
 import kotlin.time.Duration
 
 /**
@@ -37,7 +34,14 @@ import kotlin.time.Duration
  * Can be overridden in platforms to add specific behaviour.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class DefaultLiveAudioService : LiveAudioService, KoinComponent {
+class DefaultLiveAudioService(
+    private val audioSource: AudioSource,
+    private val permissionService: PermissionService,
+    private val settingsService: UserSettingsService,
+    private val microphoneProvider: MicrophoneProviderService,
+    private val logger: Logger,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+) : LiveAudioService {
 
     // - Constants
 
@@ -50,18 +54,10 @@ class DefaultLiveAudioService : LiveAudioService, KoinComponent {
 
     // - Properties
 
-    private val logger: Logger by injectLogger()
-    private val audioSource: AudioSource by inject()
-    private val permissionService: PermissionService by inject()
-    private val settingsService: UserSettingsService by inject()
-    private val microphoneProvider: MicrophoneProviderService by inject()
-
     private var startOnReady: Boolean = false
 
     private var indicatorsProcessing: AcousticIndicatorsProcessing? = null
     private var spectrogramDataProcessing: SpectrogramDataProcessing? = null
-
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val currentCompensationGain: Double
         get() = microphoneProvider.currentCalibrationProfile.value?.compensationGain ?: 0.0

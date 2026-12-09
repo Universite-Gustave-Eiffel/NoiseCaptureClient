@@ -21,7 +21,9 @@ import org.noiseplanet.noisecapture.services.storage.CacheFileSystemService
 import org.noiseplanet.noisecapture.services.storage.FileSystemService
 import org.noiseplanet.noisecapture.services.storage.IOSCacheFileSystemService
 import org.noiseplanet.noisecapture.services.storage.IOSFileSystemService
+import org.noiseplanet.noisecapture.services.storage.getStorageService
 import org.noiseplanet.noisecapture.util.IOSFilePickerEventBus
+import org.noiseplanet.noisecapture.util.getLogger
 import platform.Foundation.NSUserDefaults
 
 /**
@@ -39,7 +41,10 @@ val platformModule: Module = module {
     }
 
     factory<AudioSource> {
-        IOSAudioSource()
+        IOSAudioSource(
+            microphoneProvider = get(),
+            logger = getLogger<AudioSource>()
+        )
     }
 
     factory<UserLocationProvider> {
@@ -71,6 +76,9 @@ val platformModule: Module = module {
     }
 
     single<MicrophoneProviderService> {
-        IOSMicrophoneProviderService()
+        IOSMicrophoneProviderService(
+            calibrationService = getStorageService(),
+            logger = getLogger<MicrophoneProviderService>()
+        )
     }
 }

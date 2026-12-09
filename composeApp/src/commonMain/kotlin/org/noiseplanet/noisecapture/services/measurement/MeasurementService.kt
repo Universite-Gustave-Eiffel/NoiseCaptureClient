@@ -1,6 +1,7 @@
 package org.noiseplanet.noisecapture.services.measurement
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import org.noiseplanet.noisecapture.model.dao.LAeqMetrics
 import org.noiseplanet.noisecapture.model.dao.LeqRecord
 import org.noiseplanet.noisecapture.model.dao.LeqSequenceFragment
@@ -131,7 +132,7 @@ interface MeasurementService {
      *
      * @return Ongoing measurement leq metrics updated in real time.
      */
-    fun getOngoingMeasurementLaeqMetricsFlow(): Flow<LAeqMetrics?>
+    fun getOngoingMeasurementLaeqMetricsFlow(): StateFlow<LAeqMetrics?>
 
     /**
      * Pushes a new [LeqRecord] to the current ongoing measurement.

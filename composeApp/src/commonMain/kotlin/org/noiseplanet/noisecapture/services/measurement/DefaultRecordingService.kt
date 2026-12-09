@@ -3,7 +3,7 @@ package org.noiseplanet.noisecapture.services.measurement
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +14,6 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import org.noiseplanet.noisecapture.log.Logger
 import org.noiseplanet.noisecapture.model.dao.LeqSequenceFragment
 import org.noiseplanet.noisecapture.model.dao.LocationSequenceFragment
@@ -24,7 +22,6 @@ import org.noiseplanet.noisecapture.services.audio.LiveAudioService
 import org.noiseplanet.noisecapture.services.location.UserLocationService
 import org.noiseplanet.noisecapture.services.settings.SettingsKey
 import org.noiseplanet.noisecapture.services.settings.UserSettingsService
-import org.noiseplanet.noisecapture.util.injectLogger
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -32,8 +29,18 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 
+@Suppress("LongParameterList")
 @OptIn(FormatStringsInDatetimeFormats::class)
-open class DefaultRecordingService : RecordingService, KoinComponent {
+open class DefaultRecordingService(
+    private val measurementService: MeasurementService,
+    private val userLocationService: UserLocationService,
+    private val liveAudioService: LiveAudioService,
+    private val audioRecordingService: AudioRecordingService,
+    private val settingsService: UserSettingsService,
+    private val logger: Logger,
+    private val clock: Clock = Clock.System,
+    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) : RecordingService {
 
     // - Constants
 
@@ -45,16 +52,6 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
 
     // - Properties
 
-    private val measurementService: MeasurementService by inject()
-
-    private val userLocationService: UserLocationService by inject()
-    private val liveAudioService: LiveAudioService by inject()
-    private val audioRecordingService: AudioRecordingService by inject()
-    private val settingsService: UserSettingsService by inject()
-
-    private val logger: Logger by injectLogger()
-
-    private val scope = CoroutineScope(Dispatchers.Default)
     private var recordingJob: Job? = null
     private var recordingLimitJob: Job? = null
     private var audioRecordingLimitJob: Job? = null
@@ -95,7 +92,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
 
         // Start recording audio to an output file, if enabled
         if (settingsService.get(SettingsKey.SettingSaveAudioWithMeasurement)) {
-            val formattedDateTime = Clock.System.now().format(
+            val formattedDateTime = clock.now().format(
                 DateTimeComponents.Format { byUnicodePattern(OUTPUT_FILE_DATE_FORMAT) }
             )
             audioRecordingService.startRecordingToFile(outputFileName = "recording_$formattedDateTime")
@@ -113,7 +110,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
             audioRecordingLimitJob = scope.launch {
                 val maxDurationInSeconds =
                     settingsService.get(SettingsKey.SettingLimitSavedAudioDurationMinutes) * 60u
-                delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds.milliseconds)
+                delay(maxDurationInSeconds.toLong().seconds)
                 audioRecordingService.stopRecordingToFile()
             }
 
@@ -123,7 +120,7 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
                 recordingLimitJob = scope.launch {
                     val maxDurationInSeconds =
                         settingsService.get(SettingsKey.SettingMaxMeasurementDuration)
-                    delay(maxDurationInSeconds.toLong().seconds.inWholeMilliseconds.milliseconds)
+                    delay(maxDurationInSeconds.toLong().seconds)
                     endAndSave()
                 }
             }
@@ -190,34 +187,32 @@ open class DefaultRecordingService : RecordingService, KoinComponent {
 
         // Start listening to the various data sources during the recording session
         recordingJob = scope.launch {
-            coroutineScope {
-                // Subscribe to location updates
-                launch {
-                    userLocationService.liveLocation.collect { location ->
-                        logger.debug("New location received: $location")
-                        measurementService.pushToOngoingMeasurement(location)
-                    }
+            // Subscribe to location updates
+            launch {
+                userLocationService.liveLocation.collect { location ->
+                    logger.debug("New location received: $location")
+                    measurementService.pushToOngoingMeasurement(location)
                 }
+            }
 
-                // Subscribe to noise level updates
-                launch {
-                    liveAudioService.getLeqRecordsFlow().collect {
-                        measurementService.pushToOngoingMeasurement(it)
-                    }
+            // Subscribe to noise level updates
+            launch {
+                liveAudioService.getLeqRecordsFlow().collect {
+                    measurementService.pushToOngoingMeasurement(it)
                 }
+            }
 
-                // Subscribe to audio service state updates
-                launch {
-                    liveAudioService.isRunning.collect { isRunning ->
-                        if (!isRecording) return@collect
+            // Subscribe to audio service state updates
+            launch {
+                liveAudioService.isRunning.collect { isRunning ->
+                    if (!isRecording) return@collect
 
-                        // If a recording session is running, when audio source pauses or resumes,
-                        // propagate the state change to the recording timer.
-                        if (isRunning) {
-                            startTimer()
-                        } else {
-                            stopTimer()
-                        }
+                    // If a recording session is running, when audio source pauses or resumes,
+                    // propagate the state change to the recording timer.
+                    if (isRunning) {
+                        startTimer()
+                    } else {
+                        stopTimer()
                     }
                 }
             }

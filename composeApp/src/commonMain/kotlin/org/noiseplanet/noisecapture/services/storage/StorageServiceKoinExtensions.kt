@@ -7,6 +7,7 @@ import org.koin.core.definition.Definition
 import org.koin.core.definition.KoinDefinition
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
+import org.koin.core.scope.Scope
 
 /**
  * Utility function to inject a storage service for a generic type.
@@ -19,6 +20,34 @@ import org.koin.core.qualifier.named
  */
 inline fun <reified T : @Serializable Any> KoinComponent.injectStorageService(): Lazy<StorageService<T>> {
     return inject(named(StorageService.className<T>()))
+}
+
+
+/**
+ * Utility function to inject a storage service for a generic type.
+ *
+ * Koin itself cannot handle injection of generic types
+ * ([see documentation](https://insert-koin.io/docs/reference/koin-core/definitions/#dealing-with-generics))
+ * we must name our services with a string.
+ *
+ * @param T Record type.
+ */
+inline fun <reified T : @Serializable Any> Scope.injectStorageService(): Lazy<StorageService<T>> {
+    return inject(named(StorageService.className<T>()))
+}
+
+
+/**
+ * Utility function to inject a storage service for a generic type.
+ *
+ * Koin itself cannot handle injection of generic types
+ * ([see documentation](https://insert-koin.io/docs/reference/koin-core/definitions/#dealing-with-generics))
+ * we must name our services with a string.
+ *
+ * @param T Record type.
+ */
+inline fun <reified T : @Serializable Any> Scope.getStorageService(): StorageService<T> {
+    return get(named(StorageService.className<T>()))
 }
 
 /**

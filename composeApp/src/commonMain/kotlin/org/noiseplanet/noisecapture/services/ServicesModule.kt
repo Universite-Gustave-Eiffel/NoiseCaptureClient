@@ -19,6 +19,8 @@ import org.noiseplanet.noisecapture.services.settings.DefaultUserSettingsService
 import org.noiseplanet.noisecapture.services.settings.UserSettingsService
 import org.noiseplanet.noisecapture.services.statistics.DefaultUserStatisticsService
 import org.noiseplanet.noisecapture.services.statistics.UserStatisticsService
+import org.noiseplanet.noisecapture.services.storage.getStorageService
+import org.noiseplanet.noisecapture.util.getLogger
 
 val servicesModule = module {
 
@@ -27,7 +29,13 @@ val servicesModule = module {
     }
 
     single<LiveAudioService> {
-        DefaultLiveAudioService()
+        DefaultLiveAudioService(
+            audioSource = get(),
+            permissionService = get(),
+            settingsService = get(),
+            microphoneProvider = get(),
+            logger = getLogger<LiveAudioService>()
+        )
     }
 
     single<UserSettingsService> {
@@ -37,19 +45,44 @@ val servicesModule = module {
     }
 
     single<UserLocationService> {
-        DefaultUserLocationService()
+        DefaultUserLocationService(
+            locationProvider = get(),
+            settingsService = get(),
+            permissionService = get()
+        )
     }
 
     single<RecordingService> {
-        DefaultRecordingService()
+        DefaultRecordingService(
+            measurementService = get(),
+            userLocationService = get(),
+            liveAudioService = get(),
+            audioRecordingService = get(),
+            settingsService = get(),
+            logger = getLogger<RecordingService>()
+        )
     }
 
     single<MeasurementService> {
-        DefaultMeasurementService()
+        DefaultMeasurementService(
+            measurementStorageService = getStorageService(),
+            leqSequenceStorageService = getStorageService(),
+            locationSequenceStorageService = getStorageService(),
+            campaignService = get(),
+            userStatisticsService = get(),
+            fileSystemService = get(),
+            microphoneProvider = get(),
+            platform = get(),
+            logger = getLogger<MeasurementService>()
+        )
     }
 
     single<UserStatisticsService> {
-        DefaultUserStatisticsService()
+        DefaultUserStatisticsService(
+            statisticsStorageService = getStorageService(),
+            measurementStorageService = getStorageService(),
+            logger = getLogger<UserStatisticsService>()
+        )
     }
 
     single<CampaignService> {
@@ -59,6 +92,9 @@ val servicesModule = module {
     }
 
     single<QuestionnaireService> {
-        DefaultQuestionnaireService()
+        DefaultQuestionnaireService(
+            questionnaireStorageService = getStorageService(),
+            logger = getLogger<QuestionnaireService>()
+        )
     }
 }

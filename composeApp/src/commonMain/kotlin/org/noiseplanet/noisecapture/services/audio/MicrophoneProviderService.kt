@@ -10,14 +10,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import org.koin.core.component.KoinComponent
 import org.noiseplanet.noisecapture.log.Logger
 import org.noiseplanet.noisecapture.model.dao.MicrophoneCalibrationProfile
 import org.noiseplanet.noisecapture.model.dao.MicrophoneInfo
 import org.noiseplanet.noisecapture.model.dao.MicrophoneType
 import org.noiseplanet.noisecapture.services.storage.StorageService
-import org.noiseplanet.noisecapture.services.storage.injectStorageService
-import org.noiseplanet.noisecapture.util.injectLogger
 import kotlin.jvm.JvmStatic
 
 /**
@@ -25,7 +22,11 @@ import kotlin.jvm.JvmStatic
  * manually select their preferred microphone.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-abstract class MicrophoneProviderService : KoinComponent {
+abstract class MicrophoneProviderService(
+    private val calibrationService: StorageService<MicrophoneCalibrationProfile>,
+    protected val logger: Logger,
+    protected val scope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+) {
 
     // - Constants
 
@@ -42,14 +43,6 @@ abstract class MicrophoneProviderService : KoinComponent {
 
     // - Properties
 
-    protected val logger: Logger by injectLogger()
-    private val calibrationService: StorageService<MicrophoneCalibrationProfile>
-        by injectStorageService()
-
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    private val _availableInputs = MutableStateFlow<List<MicrophoneInfo>>(emptyList())
-    private val _preferredInput = MutableStateFlow<MicrophoneInfo?>(null)
-
     /**
      * Holds the audio device currently selected by the user, or null if system device
      * should be used instead.
@@ -59,18 +52,20 @@ abstract class MicrophoneProviderService : KoinComponent {
     /**
      * Lists all the currently available input sources.
      */
-    val availableInputs: StateFlow<List<MicrophoneInfo>> = _availableInputs
+    val availableInputs: StateFlow<List<MicrophoneInfo>>
+        field = MutableStateFlow<List<MicrophoneInfo>>(emptyList())
 
     /**
      * Input device that should be used by [org.noiseplanet.noisecapture.audio.AudioSource]
      * if available.
      */
-    val preferredInput: StateFlow<MicrophoneInfo?> = _preferredInput
+    val preferredInput: StateFlow<MicrophoneInfo?>
+        field = MutableStateFlow<MicrophoneInfo?>(null)
 
     /**
      * Calibration profile of the currently used microphone, if found in local storage.
      */
-    val currentCalibrationProfile: StateFlow<MicrophoneCalibrationProfile?> = _preferredInput
+    val currentCalibrationProfile: StateFlow<MicrophoneCalibrationProfile?> = preferredInput
         .flatMapLatest {
             it?.let { mic ->
                 if (calibrationService.get(mic.calibrationProfileIdentifier()) == null) {
@@ -97,7 +92,7 @@ abstract class MicrophoneProviderService : KoinComponent {
      * @param targetDevice Target microphone to be used as input source.
      */
     suspend fun setPreferredInput(targetDevice: MicrophoneInfo) {
-        if (targetDevice.id !in _availableInputs.value.map { it.id }) {
+        if (targetDevice.id !in availableInputs.value.map { it.id }) {
             logger.warning("Trying to select unavailable input source: $targetDevice")
             return
         }
@@ -134,12 +129,12 @@ abstract class MicrophoneProviderService : KoinComponent {
     protected suspend fun refresh() {
         // Refresh the list of available devices
         val currentDevices = getCurrentlyAvailableInputs()
-        _availableInputs.tryEmit(currentDevices)
+        availableInputs.tryEmit(currentDevices)
 
         // If no device is available, set user device and active device to null
         if (currentDevices.isEmpty()) {
             userSelectedDevice = null
-            _preferredInput.tryEmit(null)
+            preferredInput.tryEmit(null)
         }
 
         // Get default input based on platform implementation
@@ -150,14 +145,14 @@ abstract class MicrophoneProviderService : KoinComponent {
             // the next default input source
             if (selectedDeviceId !in currentDevices.map { it.id }) {
                 userSelectedDevice = null
-                _preferredInput.tryEmit(defaultInput)
-            } else if (selectedDeviceId != _preferredInput.value?.id) {
+                preferredInput.tryEmit(defaultInput)
+            } else if (selectedDeviceId != preferredInput.value?.id) {
                 // If available (and not already in use), use it as active input source
-                _preferredInput.tryEmit(userSelectedDevice)
+                preferredInput.tryEmit(userSelectedDevice)
             }
         } ?: run {
             // If no input source was manually selected, use the default one
-            _preferredInput.tryEmit(defaultInput)
+            preferredInput.tryEmit(defaultInput)
         }
         // If manually selected input source is still available, don't change the active device
     }
