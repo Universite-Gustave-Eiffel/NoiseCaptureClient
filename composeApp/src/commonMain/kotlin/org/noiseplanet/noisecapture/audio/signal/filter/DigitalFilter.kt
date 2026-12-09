@@ -4,13 +4,12 @@ import kotlin.math.log10
 
 class DigitalFilter(var numerator: DoubleArray, var denominator: DoubleArray) {
 
-    var order: Int
+    var order: Int = numerator.size
     var delay1: DoubleArray
     var delay2: FloatArray
     var circularIndex = 0
 
     init {
-        order = numerator.size
         delay1 = DoubleArray(order)
         delay2 = FloatArray(order)
     }

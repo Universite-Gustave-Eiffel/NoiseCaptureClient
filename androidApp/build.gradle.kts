@@ -22,14 +22,18 @@ kotlin {
         implementation(libs.koin.android)
     }
 
-    val appPackageName: String by project
-    val androidAppId: String by project
+    val appPackageName = project.property("appPackageName") as String
+    val androidAppId = project.property("androidAppId") as String
     val appVersionName = rootProject.extra.get("versionName") as String
     val appVersionCode = rootProject.extra.get("versionCode") as String
 
     android {
         namespace = appPackageName
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
 
         defaultConfig {
             applicationId = androidAppId

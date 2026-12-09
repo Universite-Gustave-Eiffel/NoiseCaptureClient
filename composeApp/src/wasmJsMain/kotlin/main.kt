@@ -1,4 +1,3 @@
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import androidx.navigation.ExperimentalBrowserHistoryApi
 import androidx.navigation.bindToBrowserNavigation
@@ -12,9 +11,7 @@ import org.noiseplanet.noisecapture.ui.navigation.HomeRoute
 import org.noiseplanet.noisecapture.ui.navigation.Route
 
 @OptIn(
-    ExperimentalComposeUiApi::class,
-    ExperimentalBrowserHistoryApi::class,
-    ExperimentalWasmJsInterop::class
+    ExperimentalBrowserHistoryApi::class
 )
 fun main() {
 

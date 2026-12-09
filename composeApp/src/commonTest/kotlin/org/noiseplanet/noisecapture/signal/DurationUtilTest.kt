@@ -12,12 +12,12 @@ class DurationUtilTest {
     fun testToHhMmSs() {
         // Test with a duration of less than one hour
         var duration = 1_234.seconds
-        assertEquals(duration.toHhMmSs(), "00:20:34")
-        assertEquals(duration.toHhMmSs(hideHoursIfZero = true), "20:34")
+        assertEquals("00:20:34", duration.toHhMmSs())
+        assertEquals("20:34", duration.toHhMmSs(hideHoursIfZero = true))
 
         // Test with a duration of more than one hour
         duration = 12_345.seconds
-        assertEquals(duration.toHhMmSs(), "03:25:45")
-        assertEquals(duration.toHhMmSs(hideHoursIfZero = true), "03:25:45")
+        assertEquals("03:25:45", duration.toHhMmSs())
+        assertEquals("03:25:45", duration.toHhMmSs(hideHoursIfZero = true))
     }
 }

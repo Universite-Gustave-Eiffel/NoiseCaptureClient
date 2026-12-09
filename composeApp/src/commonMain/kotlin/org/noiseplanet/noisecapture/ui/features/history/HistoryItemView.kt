@@ -37,11 +37,9 @@ import org.noiseplanet.noisecapture.model.dao.Measurement
 import org.noiseplanet.noisecapture.ui.components.spl.LAeqMetricsView
 import org.noiseplanet.noisecapture.util.DateUtil
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 
-@OptIn(ExperimentalTime::class)
 @Composable
 fun HistoryItemView(
     measurementId: String,

@@ -48,7 +48,7 @@ val ColorScheme.accentBlue get() = Color.AccentBlue
 
 @Composable
 fun AppTheme(
-    content: @Composable() () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val rippleConfiguration = RippleConfiguration(color = Color.Noise.one.mediumLight)
 

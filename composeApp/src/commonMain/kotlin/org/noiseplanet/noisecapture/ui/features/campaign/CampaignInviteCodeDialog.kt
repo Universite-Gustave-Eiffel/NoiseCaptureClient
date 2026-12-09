@@ -20,6 +20,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,6 +49,7 @@ fun CampaignInviteCodeDialog(
     // - Properties
 
     val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     var initialFocusRequested by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     var inviteCode: String by remember { mutableStateOf("") }
@@ -88,7 +90,7 @@ fun CampaignInviteCodeDialog(
                             keyboardType = KeyboardType.Decimal,
                             imeAction = ImeAction.Done,
                         ),
-                        keyboardActions = KeyboardActions(onDone = { onDismissRequest }),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                         isError = !inviteCode.all { it.isDigit() },
                         maxLines = 1,
                         colors = TextFieldDefaults.colors(

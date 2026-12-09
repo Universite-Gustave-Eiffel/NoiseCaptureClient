@@ -20,6 +20,7 @@ class AndroidNotificationProvider : NotificationProvider, KoinComponent {
     // - Constants
 
     companion object {
+
         const val APP_NOTIFICATION_CHANNEL_ID = "org.noiseplanet.noisecapture.general"
 
         private const val APP_NOTIFICATION_CHANNEL_NAME = "General"
@@ -40,8 +41,6 @@ class AndroidNotificationProvider : NotificationProvider, KoinComponent {
 
     /**
      * Creates a general channel to post app level notifications
-     *
-     * @param context An android context to access [android.app.NotificationManager]
      */
     @RequiresApi(Build.VERSION_CODES.O)
     override fun createAppNotificationChannel() {

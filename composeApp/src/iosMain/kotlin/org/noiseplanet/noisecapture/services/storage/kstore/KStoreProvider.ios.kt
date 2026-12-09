@@ -4,8 +4,6 @@ import io.github.xxfast.kstore.DefaultJson
 import io.github.xxfast.kstore.KStore
 import io.github.xxfast.kstore.file.extensions.VersionedCodec
 import io.github.xxfast.kstore.storeOf
-import kotlinx.cinterop.BetaInteropApi
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -18,7 +16,6 @@ import org.noiseplanet.noisecapture.services.storage.FileSystemService
 /**
  * iOS KStoreProvider using local file storage and JSON encoding/decoding
  */
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 @Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
 internal actual class KStoreProvider : KoinComponent {
 

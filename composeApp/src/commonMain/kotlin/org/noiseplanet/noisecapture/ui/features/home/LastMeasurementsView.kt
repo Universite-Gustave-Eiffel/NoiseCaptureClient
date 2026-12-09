@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -71,7 +70,6 @@ fun LastMeasurementsView(
 }
 
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LastMeasurementsViewContentReady(
     viewState: LastMeasurementsViewModel.ViewState.ContentReady,
