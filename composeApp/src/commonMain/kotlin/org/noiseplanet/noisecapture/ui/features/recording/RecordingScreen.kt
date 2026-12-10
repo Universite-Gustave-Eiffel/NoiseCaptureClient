@@ -62,11 +62,8 @@ fun RecordingScreen(
     val lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current
     val sizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
 
-    var showEndRecordingConfirmationDialog by remember { mutableStateOf(false) }
-
-    viewModel.showEndRecordingConfirmationDialog = {
-        showEndRecordingConfirmationDialog = true
-    }
+    val dialogState by viewModel.dialogState.collectAsStateWithLifecycle()
+    val isRecording by viewModel.isRecording.collectAsStateWithLifecycle()
 
 
     // - Lifecycle
@@ -76,17 +73,10 @@ fun RecordingScreen(
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
                     viewModel.registerMeasurementDoneListener { measurementId ->
-                        showEndRecordingConfirmationDialog = false
-
-                        if (viewModel.shouldOpenDetailsOnceDone) {
-                            router.goToQuestionnaire(
-                                measurementId = measurementId,
-                                questionnaireId = viewModel.questionnaireId
-                            )
-                        } else {
-                            router.popBackStack()
-                            viewModel.shouldOpenDetailsOnceDone = true
-                        }
+                        router.goToQuestionnaire(
+                            measurementId = measurementId,
+                            questionnaireId = viewModel.questionnaireId
+                        )
                     }
                 }
 
@@ -113,7 +103,7 @@ fun RecordingScreen(
     ) {
         NavigationBackHandler(
             state = rememberNavigationEventState(NavigationEventInfo.None),
-            isBackEnabled = true,
+            isBackEnabled = isRecording,
             onBackCompleted = {
                 if (viewModel.confirmPopBackStack()) {
                     router.popBackStack()
@@ -130,17 +120,25 @@ fun RecordingScreen(
         }
     }
 
-    if (showEndRecordingConfirmationDialog) {
-        NCDialog(
-            viewModel = viewModel.endRecordingConfirmationDialogViewModel,
-            onDismissRequest = {
-                viewModel.shouldOpenDetailsOnceDone = true
-                showEndRecordingConfirmationDialog = false
-            },
-            onConfirm = {
-                viewModel.endCurrentRecording()
-            },
-        )
+    when (dialogState) {
+        is RecordingScreenViewModel.DialogState.EndAndSaveConfirmationDialog -> {
+            NCDialog(
+                viewModel = viewModel.endRecordingConfirmationDialogViewModel,
+                onDismissRequest = { viewModel.dismissDialog() },
+                onConfirm = { viewModel.endCurrentRecording() },
+            )
+        }
+        is RecordingScreenViewModel.DialogState.DiscardConfirmationDialog -> {
+            NCDialog(
+                viewModel = viewModel.discardRecordingConfirmationDialogViewModel,
+                onDismissRequest = { viewModel.dismissDialog() },
+                onConfirm = {
+                    viewModel.discardCurrentRecording()
+                    router.popBackStack()
+                },
+            )
+        }
+        else -> {}
     }
 }
 
@@ -158,7 +156,7 @@ private fun RecordingScreenCompact(viewModel: RecordingScreenViewModel) {
             RecordingPager(modifier = Modifier.fillMaxWidth().weight(1f))
         }
         RecordingControls(
-            onStopRecording = { viewModel.showEndRecordingConfirmationDialog?.invoke() },
+            onStopRecording = { viewModel.showEndAndSaveConfirmationDialog() },
             modifier = Modifier.navigationBarInsetsTop()
                 .paddingBottomWithInsets(withNavBar = 8.dp, withoutNavBar = 16.dp)
         )
@@ -206,7 +204,7 @@ private fun RecordingScreenMedium(viewModel: RecordingScreenViewModel) {
             }
 
             RecordingControls(
-                onStopRecording = { viewModel.showEndRecordingConfirmationDialog?.invoke() },
+                onStopRecording = { viewModel.showEndAndSaveConfirmationDialog() },
                 modifier = Modifier.padding(16.dp)
             )
         }
@@ -254,7 +252,7 @@ private fun RecordingScreenLarge(viewModel: RecordingScreenViewModel) {
             }
 
             RecordingControls(
-                onStopRecording = { viewModel.showEndRecordingConfirmationDialog?.invoke() },
+                onStopRecording = { viewModel.showEndAndSaveConfirmationDialog() },
                 modifier = Modifier.padding(16.dp)
             )
         }
