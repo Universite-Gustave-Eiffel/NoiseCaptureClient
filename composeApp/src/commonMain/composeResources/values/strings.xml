@@ -33,7 +33,7 @@
     <string name="home_statistics_total">total</string>
 
     <string name="home_about_section_header">About</string>
-    <string name="home_about_introduction">NoiseCapture is fully open source, and all the community measurements are openly accessible to everyone.</string>
+    <string name="home_about_introduction">NoiseCapture is a fully open source citizen science project. All the collected measurements are accessible to everyone as open data.</string>
     <string name="home_about_wiki_text">Need help using the app?</string>
     <string name="home_about_wiki_link">Checkout our wiki!</string>
     <string name="home_about_website_text">Want to learn more about the Noise-Planet open science ecosystem?</string>

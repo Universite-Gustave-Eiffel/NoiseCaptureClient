@@ -2,6 +2,8 @@ import androidx.compose.ui.graphics.ImageBitmapConfig
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.noiseplanet.noisecapture.DeviceUtil
 import org.noiseplanet.noisecapture.model.dao.UserAgent
+import org.noiseplanet.noisecapture.permission.util.openURL
+import platform.UIKit.UIApplication
 import platform.UIKit.UIDevice
 
 class IOSPlatform : Platform {
@@ -28,4 +30,8 @@ class IOSPlatform : Platform {
             osName = UIDevice.currentDevice.systemName,
             osVersion = UIDevice.currentDevice.systemVersion,
         )
+
+    override fun openURL(url: String) {
+        UIApplication.sharedApplication.openURL(url)
+    }
 }

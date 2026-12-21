@@ -1,5 +1,6 @@
 package org.noiseplanet.noisecapture.ui.features.home
 
+import Platform
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import noisecapture.composeapp.generated.resources.home_about_introduction
 import noisecapture.composeapp.generated.resources.home_about_section_header
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.noiseplanet.noisecapture.ui.components.ListSectionHeader
 import org.noiseplanet.noisecapture.ui.theme.Noise
@@ -34,6 +36,11 @@ fun HomeAboutView(
     viewModel: HomeAboutViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
 ) {
+    // - Properties
+
+    val platform: Platform = koinInject()
+
+
     // - Layout
 
     Column(
@@ -46,11 +53,18 @@ fun HomeAboutView(
 
         Text(
             text = stringResource(Res.string.home_about_introduction),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(bottom = 12.dp)
         )
 
         viewModel.items.forEach {
-            HomeAboutItemView(item = it, modifier = Modifier.fillMaxWidth().clickable {})
+            HomeAboutItemView(
+                item = it,
+                modifier = Modifier.fillMaxWidth()
+                    .clickable {
+                        platform.openURL(it.linkUrl)
+                    }
+            )
         }
     }
 }

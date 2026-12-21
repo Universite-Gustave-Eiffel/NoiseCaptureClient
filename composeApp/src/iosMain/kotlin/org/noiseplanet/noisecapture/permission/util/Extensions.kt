@@ -11,18 +11,20 @@ import platform.UIKit.UIApplication
  */
 fun UIApplication.openURL(
     urlString: String,
-    completion: (success: Boolean, error: String?) -> Unit,
+    completion: ((success: Boolean, error: String?) -> Unit)? = null,
 ) {
     val url = NSURL.URLWithString(urlString)
-        ?: return completion(false, "Invalid URL: $urlString")
+        ?: return completion?.invoke(false, "Invalid URL: $urlString") ?: Unit
 
     if (!canOpenURL(url)) {
-        return completion(false, "Cannot open URL: $urlString")
+        completion?.invoke(false, "Cannot open URL: $urlString")
+        return
     }
+
     openURL(
         url = url,
         options = emptyMap<Any?, Any>()
     ) { success ->
-        completion(success, if (success) null else "Could not open URL: $urlString")
+        completion?.invoke(success, if (success) null else "Could not open URL: $urlString")
     }
 }

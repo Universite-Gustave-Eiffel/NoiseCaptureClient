@@ -11,6 +11,8 @@ import org.noiseplanet.noisecapture.ui.navigation.RouteIds
  */
 interface Platform {
 
+    // - Properties
+
     /**
      * Information about the device this app is running on,
      * as well as the app version that is currently running.
@@ -70,4 +72,15 @@ interface Platform {
      */
     val enableMeasurementCampaigns: Boolean
         get() = true
+
+
+    // - Public functions
+
+    /**
+     * Opens the given URL in the default browser (or in a new tab for web targets).
+     * Should swallow any error if the given URL is invalid.
+     *
+     * @param url URL string to open.
+     */
+    fun openURL(url: String)
 }

@@ -1,3 +1,4 @@
+import kotlinx.browser.document
 import org.noiseplanet.noisecapture.interop.navigator
 import org.noiseplanet.noisecapture.model.dao.UserAgent
 import org.noiseplanet.noisecapture.permission.Permission
@@ -5,8 +6,11 @@ import org.noiseplanet.noisecapture.ui.navigation.NavigationTransitions
 import org.noiseplanet.noisecapture.ui.navigation.RouteId
 import org.noiseplanet.noisecapture.ui.navigation.RouteIds
 import org.noiseplanet.noisecapture.ui.navigation.WebNavigationTransitions
+import org.w3c.dom.HTMLAnchorElement
 
 class WasmJSPlatform : Platform {
+
+    // - Properties
 
     override val userAgent: UserAgent
         // Getting device information on web can be tricky due to the variety of
@@ -46,4 +50,16 @@ class WasmJSPlatform : Platform {
 
     override val enableMeasurementCampaigns: Boolean
         get() = false
+
+
+    // - Public functions
+
+    override fun openURL(url: String) {
+        // Create anchor element and trigger the link
+        val anchor = document.createElement("a") as HTMLAnchorElement
+        anchor.href = url
+        anchor.target = "_blank"
+        document.body?.appendChild(anchor)
+        anchor.click()
+    }
 }

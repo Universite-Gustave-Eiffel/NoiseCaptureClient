@@ -1,4 +1,9 @@
+import android.content.Context
+import android.content.Intent
 import android.os.Build
+import androidx.core.net.toUri
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import org.noiseplanet.noisecapture.BuildKonfig
 import org.noiseplanet.noisecapture.model.dao.UserAgent
 import org.noiseplanet.noisecapture.permission.Permission
@@ -6,7 +11,11 @@ import org.noiseplanet.noisecapture.ui.navigation.RouteId
 import org.noiseplanet.noisecapture.ui.navigation.RouteIds
 
 
-class AndroidPlatform : Platform {
+class AndroidPlatform : Platform, KoinComponent {
+
+    // - Properties
+
+    private val context: Context = get()
 
     override val userAgent: UserAgent
         get() = UserAgent(
@@ -38,4 +47,10 @@ class AndroidPlatform : Platform {
                 )
             }
         }
+
+    override fun openURL(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
 }
