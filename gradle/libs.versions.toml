@@ -65,6 +65,7 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+kotlinx-serialization-io = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json-io", version.ref = "kotlinx-serialization" }
 kstore = { group = "io.github.xxfast", name = "kstore", version.ref = "kstore" }
 kstore-file = { group = "io.github.xxfast", name = "kstore-file", version.ref = "kstore" }
 kstore-storage = { group = "io.github.xxfast", name = "kstore-storage", version.ref = "kstore" }

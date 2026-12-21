@@ -105,6 +105,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization)
+            implementation(libs.kotlinx.serialization.io)
 
             implementation(libs.koalaplot.core)
             implementation(libs.kstore)
