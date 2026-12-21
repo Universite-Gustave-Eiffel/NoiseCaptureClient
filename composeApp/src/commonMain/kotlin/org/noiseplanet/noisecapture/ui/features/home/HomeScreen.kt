@@ -245,10 +245,17 @@ private fun HomeScreenLarge(router: HomeRouter) {
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
 
-            HomeMicrophoneSetupView(
-                router = router,
-                modifier = Modifier.weight(1f)
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                HomeMicrophoneSetupView(
+                    router = router
+                )
+
+                HomeAboutView()
+            }
+
         }
 
         // TODO: Add more info section
