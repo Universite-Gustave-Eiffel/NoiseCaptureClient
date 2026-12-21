@@ -142,6 +142,12 @@ class AndroidRecordingService : RecordingService, KoinComponent {
     }
 
     override fun endAndSave() {
+        wrapper?.discardMeasurementOnDestroy = false
+        wrapper?.stopForegroundService()
+    }
+
+    override fun endAndDiscard() {
+        wrapper?.discardMeasurementOnDestroy = true
         wrapper?.stopForegroundService()
     }
 
@@ -225,6 +231,12 @@ internal abstract class ForegroundServiceWrapper : KoinComponent, Service() {
         logger = getLogger()
     )
 
+    /**
+     * If set to true, any ongoing measurement will be discarded when this service stops,
+     * instead of being closed and saved to internal storage
+     */
+    var discardMeasurementOnDestroy: Boolean = false
+
 
     // - Service
 
@@ -254,7 +266,11 @@ internal abstract class ForegroundServiceWrapper : KoinComponent, Service() {
         super.onDestroy()
 
         if (innerService.isRecording) {
-            innerService.endAndSave()
+            if (discardMeasurementOnDestroy) {
+                innerService.endAndDiscard()
+            } else {
+                innerService.endAndSave()
+            }
         }
         job.cancel()
     }

@@ -136,27 +136,9 @@ open class DefaultRecordingService(
     }
 
     override fun endAndSave() {
-        logger.debug("End recording")
+        logger.debug("End and save recording")
 
-        // Cancel running jobs
-        recordingJob?.cancel()
-        recordingJob = null
-        audioRecordingLimitJob?.cancel()
-        audioRecordingLimitJob = null
-        recordingJob?.cancel()
-        recordingJob = null
-
-        isRecordingFlow.tryEmit(false)
-
-        // Stop live location updates
-        userLocationService.stopUpdatingLocation()
-
-        // End audio recording
-        audioRecordingService.stopRecordingToFile()
-
-        // Stop and reset timer
-        stopTimer()
-        recordingDurationFlow.tryEmit(Duration.ZERO)
+        endRecording()
 
         measurementService.ongoingMeasurementUuid?.let { uuid ->
             // Store any uncompleted sequence fragment and store measurement
@@ -164,6 +146,22 @@ open class DefaultRecordingService(
                 measurementService.closeOngoingMeasurement()
                 withContext(Dispatchers.Main) {
                     onMeasurementDone?.onDone(uuid)
+                }
+            }
+        }
+    }
+
+    override fun endAndDiscard() {
+        logger.debug("End and discard recording")
+
+        endRecording()
+
+        measurementService.ongoingMeasurementUuid?.let { uuid ->
+            scope.launch {
+                // Stop ongoing measurement and delete everything that has been stored
+                measurementService.closeOngoingMeasurement()
+                measurementService.getMeasurement(uuid)?.let {
+                    measurementService.deleteMeasurement(it)
                 }
             }
         }
@@ -233,5 +231,27 @@ open class DefaultRecordingService(
     private fun stopTimer() {
         timerJob?.cancel()
         timerJob = null
+    }
+
+    private fun endRecording() {
+        // Cancel running jobs
+        recordingJob?.cancel()
+        recordingJob = null
+        audioRecordingLimitJob?.cancel()
+        audioRecordingLimitJob = null
+        recordingJob?.cancel()
+        recordingJob = null
+
+        isRecordingFlow.tryEmit(false)
+
+        // Stop live location updates
+        userLocationService.stopUpdatingLocation()
+
+        // End audio recording
+        audioRecordingService.stopRecordingToFile()
+
+        // Stop and reset timer
+        stopTimer()
+        recordingDurationFlow.tryEmit(Duration.ZERO)
     }
 }

@@ -59,7 +59,12 @@ interface RecordingService {
     fun resume()
 
     /**
-     * Ends the current recording and saves the results to the app's storage
+     * Ends the current recording and saves the results to the app's storage.
      */
     fun endAndSave()
+
+    /**
+     * Ends the current recording and delete any saved intermediate data.
+     */
+    fun endAndDiscard()
 }

@@ -168,4 +168,34 @@ class DefaultRecordingServiceTest {
         assertEquals(1, measurement.locationSequenceIds.size)
         assertNotNull(userStatisticsService.get())
     }
+
+    @Test
+    fun testDiscardMeasurement() = scope.runTest {
+        val recordingService = DefaultRecordingService(
+            measurementService = measurementService,
+            userLocationService = userLocationService,
+            liveAudioService = liveAudioService,
+            audioRecordingService = audioRecordingService,
+            settingsService = userSettingsService,
+            logger = logger,
+            clock = clock,
+            scope = scope.backgroundScope,
+        )
+        liveAudioService.setupAudioSource()
+
+        recordingService.start()
+        val measurementId = measurementService.ongoingMeasurementUuid
+        assertNotNull(measurementId)
+
+        audioSource.mockEmitSamples()
+        measurementService.getOngoingMeasurementLaeqMetricsFlow().first { it != null }
+
+        recordingService.endAndDiscard()
+        assertFalse(recordingService.isRecording)
+        testScheduler.runCurrent()
+
+        assertEquals(emptyList(), measurementStorageService.getAll())
+        assertEquals(emptyList(), leqSequenceStorageService.getAll())
+        assertEquals(UserStatistics(), userStatisticsService.get())
+    }
 }

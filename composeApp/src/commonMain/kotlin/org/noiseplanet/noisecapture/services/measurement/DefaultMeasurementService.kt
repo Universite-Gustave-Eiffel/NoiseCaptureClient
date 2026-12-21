@@ -381,6 +381,7 @@ class DefaultMeasurementService(
         measurementStorageService.delete(measurement.uuid)
         // Remove it from user statistics
         userStatisticsService.removeMeasurement(measurement)
+        logger.info("Deleted measurement with id ${measurement.uuid}")
     }
 
 
