@@ -213,9 +213,18 @@ private fun HomeScreenCompact(
 
 @Composable
 private fun HomeScreenLarge(router: HomeRouter) {
+
+    // - Properties
+
+    val scrollState = rememberScrollState()
+
+
+    // - Layout
+
     Column(
         verticalArrangement = Arrangement.spacedBy(24.dp),
         modifier = Modifier.navigationBarInsetsTop()
+            .verticalScroll(state = scrollState)
             .paddingBottomWithInsets(withNavBar = 16.dp, withoutNavBar = 24.dp)
             .padding(horizontal = 24.dp)
             .padding(top = 24.dp)
@@ -242,7 +251,7 @@ private fun HomeScreenLarge(router: HomeRouter) {
         ) {
             HomeMapView(
                 router = router,
-                modifier = Modifier.weight(1f).fillMaxHeight()
+                modifier = Modifier.weight(1f).height(400.dp)
             )
 
             Column(
