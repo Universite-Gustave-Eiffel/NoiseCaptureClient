@@ -14,7 +14,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Update dependencies to latest stable versions (#348)
+- Update dependencies to latest stable versions (#348, #353)
 - When exiting the recording screen while a recording is going, discard the measurement instead of
   saving after confirmation (#351)
 
