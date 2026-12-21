@@ -11,6 +11,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Measurement campaigns (#335, #347)
 - Improve audio recording stability with unit testing (#343)
+- "About" section at the bottom of home screen with useful links (#352)
 
 ### Changed
 

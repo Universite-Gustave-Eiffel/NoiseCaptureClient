@@ -205,15 +205,26 @@ private fun HomeScreenCompact(
                 },
             )
         }
+
+        HomeAboutView(modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 
 
 @Composable
 private fun HomeScreenLarge(router: HomeRouter) {
+
+    // - Properties
+
+    val scrollState = rememberScrollState()
+
+
+    // - Layout
+
     Column(
         verticalArrangement = Arrangement.spacedBy(24.dp),
         modifier = Modifier.navigationBarInsetsTop()
+            .verticalScroll(state = scrollState)
             .paddingBottomWithInsets(withNavBar = 16.dp, withoutNavBar = 24.dp)
             .padding(horizontal = 24.dp)
             .padding(top = 24.dp)
@@ -240,13 +251,20 @@ private fun HomeScreenLarge(router: HomeRouter) {
         ) {
             HomeMapView(
                 router = router,
-                modifier = Modifier.weight(1f).fillMaxHeight()
+                modifier = Modifier.weight(1f).height(400.dp)
             )
 
-            HomeMicrophoneSetupView(
-                router = router,
-                modifier = Modifier.weight(1f)
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                HomeMicrophoneSetupView(
+                    router = router
+                )
+
+                HomeAboutView()
+            }
+
         }
 
         // TODO: Add more info section

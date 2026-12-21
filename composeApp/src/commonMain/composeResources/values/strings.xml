@@ -32,6 +32,21 @@
     <string name="home_statistics_recordings_count">recordings</string>
     <string name="home_statistics_total">total</string>
 
+    <string name="home_about_section_header">About</string>
+    <string name="home_about_introduction">NoiseCapture is a fully open source citizen science project. All the collected measurements are accessible to everyone as open data.</string>
+    <string name="home_about_wiki_text">Need help using the app?</string>
+    <string name="home_about_wiki_link">Checkout our wiki!</string>
+    <string name="home_about_website_text">Want to learn more about the Noise-Planet open science ecosystem?</string>
+    <string name="home_about_website_link">Lots to see on our website!</string>
+    <string name="home_about_bug_report_text">Found a bug or want to submit a feature request? </string>
+    <string name="home_about_bug_report_link">Take a look at the issue board!</string>
+    <string name="home_about_github_text">Want to contribute to the project or checkout the source code?</string>
+    <string name="home_about_github_link">Find us on Github!</string>
+    <string name="home_about_privacy_text">All the collected acoustic indicators and location data is fully anonymized.</string>
+    <string name="home_about_privacy_link">See our privacy policy</string>
+    <string name="home_about_contact_text">For any other question, contact us at </string>
+    <string name="home_about_contact_link">contact@noise-planet.org</string>
+
 
     <!--  Sound level meter  -->
     <string name="sound_level_meter_current_dba">Current dB(A)</string>

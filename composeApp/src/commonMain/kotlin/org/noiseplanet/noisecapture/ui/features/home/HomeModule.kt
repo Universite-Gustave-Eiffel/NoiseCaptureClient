@@ -44,4 +44,8 @@ val homeModule = module {
     viewModel {
         MicrophoneSelectViewModel()
     }
+
+    viewModel {
+        HomeAboutViewModel()
+    }
 }
