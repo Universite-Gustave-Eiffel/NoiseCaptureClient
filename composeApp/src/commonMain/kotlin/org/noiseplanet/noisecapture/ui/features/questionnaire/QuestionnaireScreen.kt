@@ -123,11 +123,13 @@ fun QuestionnaireScreen(
 
     Surface {
         // Prevent back gestures in questionnaire
-        NavigationBackHandler(
-            state = rememberNavigationEventState(NavigationEventInfo.None),
-            isBackEnabled = true,
-            onBackCompleted = {}
-        )
+        if (!viewModel.isReviewMode) {
+            NavigationBackHandler(
+                state = rememberNavigationEventState(NavigationEventInfo.None),
+                isBackEnabled = true,
+                onBackCompleted = {}
+            )
+        }
 
         when (viewState) {
             is QuestionnaireScreenViewModel.ViewState.QuestionnaireState -> {

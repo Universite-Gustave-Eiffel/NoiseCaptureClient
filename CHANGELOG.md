@@ -22,6 +22,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fix "Delete measurement" button that used to deleted only the associated audio (#339)
 - Fix alignment of settings button on home screen (#337)
 - Fix unchecked switch in settings screen using wrong color theme (#350)
+- Fix navigation out of questionnaire screen being blocked while in review mode (#349)
 
 ## [0.10.1] - 2026-10-22
 
