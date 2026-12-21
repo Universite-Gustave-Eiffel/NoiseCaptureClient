@@ -205,6 +205,8 @@ private fun HomeScreenCompact(
                 },
             )
         }
+
+        HomeAboutView(modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 
