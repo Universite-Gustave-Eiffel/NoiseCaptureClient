@@ -14,11 +14,13 @@ struct ComposeView: UIViewControllerRepresentable {
 
 struct ContentView: View {
 
+   let deeplinkHandler = DeepLinkHandler()
+
     var body: some View {
         ComposeView()
             .ignoresSafeArea(.all)  // Compose has own insets handler
             .onOpenURL { deeplink in
-                MainViewControllerKt.handleDeepLink(deeplink: deeplink.absoluteString)
+               deeplinkHandler.handle(deepLink: deeplink.absoluteString)
             }
     }
 }
