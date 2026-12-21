@@ -85,6 +85,8 @@ fun NavigationManager(
         exitTransition = platform.navigationTransitions.exitTransition,
         popEnterTransition = platform.navigationTransitions.popEnterTransition,
         popExitTransition = platform.navigationTransitions.popExitTransition,
+        predictivePopEnterTransition = platform.navigationTransitions.predictivePopEnterTransition,
+        predictivePopExitTransition = platform.navigationTransitions.predictivePopExitTransition,
         modifier = modifier.fillMaxSize()
             .padding(top = innerPadding.calculateTopPadding())
             .background(MaterialTheme.colorScheme.surface)

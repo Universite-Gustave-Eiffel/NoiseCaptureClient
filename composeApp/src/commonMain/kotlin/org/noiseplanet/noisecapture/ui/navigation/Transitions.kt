@@ -9,6 +9,8 @@ import androidx.navigation.NavBackStackEntry
 
 private typealias TransitionCallback<TransitionType> =
     (AnimatedContentTransitionScope<NavBackStackEntry>.() -> TransitionType)
+private typealias PredictiveTransitionCallback<TransitionType> =
+    (AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> TransitionType)
 
 /**
  * Describes navigation transitions when going from one screen to another.
@@ -35,6 +37,16 @@ interface NavigationTransitions {
      * Transition for the current screen exiting when popping back stack
      */
     val popExitTransition: TransitionCallback<ExitTransition>
+
+    /**
+     * Transition for the parent screen coming in when popping back stack
+     */
+    val predictivePopEnterTransition: PredictiveTransitionCallback<EnterTransition>
+
+    /**
+     * Transition for the current screen exiting when popping back stack
+     */
+    val predictivePopExitTransition: PredictiveTransitionCallback<ExitTransition>
 }
 
 /**
@@ -75,6 +87,22 @@ object MobileNavigationTransitions : NavigationTransitions {
             tween(easing = FastOutSlowInEasing, durationMillis = TRANSITION_DURATION)
         )
     }
+
+    override val predictivePopEnterTransition: PredictiveTransitionCallback<EnterTransition> = {
+        slideIntoContainer(
+            AnimatedContentTransitionScope.SlideDirection.End,
+            tween(easing = FastOutSlowInEasing, durationMillis = TRANSITION_DURATION),
+            initialOffset = { it }
+        )
+    }
+
+    override val predictivePopExitTransition: PredictiveTransitionCallback<ExitTransition> = {
+        slideOutOfContainer(
+            AnimatedContentTransitionScope.SlideDirection.End,
+            tween(easing = FastOutSlowInEasing, durationMillis = TRANSITION_DURATION),
+            targetOffset = { it }
+        )
+    }
 }
 
 /**
@@ -87,5 +115,10 @@ object WebNavigationTransitions : NavigationTransitions {
     override val exitTransition: TransitionCallback<ExitTransition> = { ExitTransition.None }
     override val popEnterTransition: TransitionCallback<EnterTransition> = { EnterTransition.None }
     override val popExitTransition: TransitionCallback<ExitTransition> = { ExitTransition.None }
-
+    override val predictivePopEnterTransition: PredictiveTransitionCallback<EnterTransition> = {
+        EnterTransition.None
+    }
+    override val predictivePopExitTransition: PredictiveTransitionCallback<ExitTransition> = {
+        ExitTransition.None
+    }
 }

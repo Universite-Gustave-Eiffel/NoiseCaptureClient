@@ -21,6 +21,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Decoding corrupted HTTP cache elements would cause the app to crash endlessly (#336)
 - Fix "Delete measurement" button that used to deleted only the associated audio (#339)
 - Fix alignment of settings button on home screen (#337)
+- Fix navigation out of questionnaire screen being blocked while in review mode (#349)
 
 ## [0.10.1] - 2026-10-22
 
